@@ -43,6 +43,14 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// Inicializar roles y administrador.
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.InicializarAsync(
+        scope.ServiceProvider,
+        app.Configuration);
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
