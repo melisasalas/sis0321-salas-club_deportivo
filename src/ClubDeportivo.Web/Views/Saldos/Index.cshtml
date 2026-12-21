@@ -1,0 +1,117 @@
+@model IEnumerable<ClubDeportivo.Web.Models.ReadModels.SaldoSocioView>
+
+@{
+    ViewData["Title"] = "Saldos de socios";
+
+    var totalSocios = Model.Count();
+    var totalCuotasImpagas = Model.Sum(s => s.CuotasVencidasImpagas);
+    var fechaCorte = Model.FirstOrDefault()?.FechaCorte;
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Saldos de socios</h2>
+
+    <p class="text-muted mb-0">
+        Consulta las cuotas vencidas e impagas calculadas desde PostgreSQL.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Socios registrados</p>
+                <h3 class="fw-bold">@totalSocios</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Cuotas vencidas impagas</p>
+                <h3 class="fw-bold text-danger">@totalCuotasImpagas</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Fecha de corte</p>
+                <h3 class="fw-bold">
+                    @(fechaCorte?.ToString("dd/MM/yyyy") ?? "Sin datos")
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <h5 class="text-muted">No hay socios registrados.</h5>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Identificador</th>
+                            <th>Socio</th>
+                            <th>Documento</th>
+                            <th>Cuotas vencidas impagas</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var saldo in Model)
+                        {
+                            <tr>
+                                <td>@saldo.SocioId</td>
+
+                                <td class="fw-semibold">
+                                    @saldo.Nombre @saldo.Apellido
+                                </td>
+
+                                <td>@saldo.Documento</td>
+
+                                <td>
+                                    <span class="fw-bold">
+                                        @saldo.CuotasVencidasImpagas
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (saldo.CuotasVencidasImpagas > 0)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Tiene cuotas impagas
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Sin cuotas impagas
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="alert alert-info mt-3 mb-0">
+            El saldo se calcula automáticamente desde las cuotas y los pagos.
+            No se almacena ni se modifica manualmente.
+        </div>
+    </div>
+</div>
