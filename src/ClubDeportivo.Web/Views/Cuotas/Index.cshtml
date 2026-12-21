@@ -1,0 +1,104 @@
+@model IEnumerable<ClubDeportivo.Web.Models.Entities.Cuota>
+
+@{
+    ViewData["Title"] = "Cuotas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Gestión de cuotas</h2>
+        <p class="text-muted mb-0">
+            Consulta las cuotas emitidas a los socios del club.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        Emitir cuota
+    </a>
+</div>
+
+@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["MensajeExito"]
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <h5 class="text-muted">No hay cuotas emitidas.</h5>
+                <p class="text-muted">
+                    Emite la primera cuota para comenzar.
+                </p>
+                <a asp-action="Create" class="btn btn-primary">
+                    Emitir primera cuota
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Socio</th>
+                            <th>Período</th>
+                            <th>Fecha de emisión</th>
+                            <th>Vencimiento</th>
+                            <th>Monto</th>
+                            <th>Estado de pago</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var cuota in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @cuota.Socio.Nombre @cuota.Socio.Apellido
+                                </td>
+
+                                <td>@cuota.Periodo</td>
+
+                                <td>
+                                    @cuota.FechaEmision.ToLocalTime().ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @cuota.FechaVencimiento.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @cuota.Monto.ToString("N2") Bs.
+                                </td>
+
+                                <td>
+                                    @if (cuota.Pago != null)
+                                    {
+                                        <span class="badge bg-success">Pagada</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Pendiente
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="text-muted small mb-0">
+                Total de cuotas emitidas: @Model.Count()
+            </p>
+        }
+    </div>
+</div>

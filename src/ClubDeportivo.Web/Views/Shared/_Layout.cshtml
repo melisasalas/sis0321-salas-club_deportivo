@@ -79,6 +79,18 @@
                                 </li>
                             }
 
+                            @if (User.IsInRole("Administrador") ||
+                                 User.IsInRole("Secretaria"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Cuotas"
+                                       asp-action="Index">
+                                        Gestión de cuotas
+                                    </a>
+                                </li>
+                            }
+
                             @if (User.IsInRole("Socio"))
                             {
                                 <li class="nav-item">
