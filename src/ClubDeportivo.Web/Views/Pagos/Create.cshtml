@@ -1,0 +1,90 @@
+@model ClubDeportivo.Web.Models.ViewModels.PagoViewModel
+
+@{
+    ViewData["Title"] = "Registrar pago";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">
+        ← Volver al historial de pagos
+    </a>
+
+    <h2 class="fw-bold mt-3 mb-1">Registrar pago</h2>
+
+    <p class="text-muted">
+        Registra el pago de una cuota que todavía se encuentra pendiente.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="CuotaId" class="form-label"></label>
+
+                <select asp-for="CuotaId"
+                        asp-items="ViewBag.Cuotas"
+                        class="form-select">
+                    <option value="">Selecciona una cuota pendiente</option>
+                </select>
+
+                <span asp-validation-for="CuotaId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FechaPago" class="form-label"></label>
+
+                <input asp-for="FechaPago"
+                       type="date"
+                       asp-format="{0:yyyy-MM-dd}"
+                       class="form-control" />
+
+                <span asp-validation-for="FechaPago"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MetodoPago" class="form-label"></label>
+
+                <select asp-for="MetodoPago" class="form-select">
+                    <option value="">Selecciona un método</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Depósito">Depósito</option>
+                </select>
+
+                <span asp-validation-for="MetodoPago"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                El importe del pago se obtiene automáticamente
+                del monto de la cuota seleccionada.
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Registrar pago
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
