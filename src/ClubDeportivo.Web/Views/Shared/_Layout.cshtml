@@ -67,12 +67,15 @@
                                 </li>
                             }
 
-                            @if (User.IsInRole("Secretaria"))
+                            @if (User.IsInRole("Administrador") ||
+                                 User.IsInRole("Secretaria"))
                             {
                                 <li class="nav-item">
-                                    <span class="nav-link text-white-50">
-                                        Gestión de socios (próximamente)
-                                    </span>
+                                    <a class="nav-link"
+                                       asp-controller="Socios"
+                                       asp-action="Index">
+                                        Gestión de socios
+                                    </a>
                                 </li>
                             }
 
