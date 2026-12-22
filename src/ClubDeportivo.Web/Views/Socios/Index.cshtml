@@ -1,3 +1,4 @@
+
 @model IEnumerable<ClubDeportivo.Web.Models.Entities.Socio>
 
 @{
@@ -17,10 +18,21 @@
     </a>
 </div>
 
-@if (TempData["MensajeExito"] != null)
+@* Mensaje de éxito *@
+@if (TempData["MensajeExito"] is string exito)
 {
     <div class="alert alert-success alert-dismissible fade show">
-        @TempData["MensajeExito"]
+        @exito
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@* Mensaje de error *@
+@if (TempData["MensajeError"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @error
         <button type="button" class="btn-close"
                 data-bs-dismiss="alert"></button>
     </div>
@@ -32,7 +44,10 @@
         @if (!Model.Any())
         {
             <div class="text-center py-5">
-                <h5 class="text-muted">Todavía no hay socios registrados.</h5>
+                <h5 class="text-muted">
+                    Todavía no hay socios registrados.
+                </h5>
+
                 <a asp-action="Create" class="btn btn-primary">
                     Registrar primer socio
                 </a>
@@ -88,11 +103,29 @@
                                 </td>
 
                                 <td>
-                                    <a asp-action="ConfigurarTolerancia"
-                                       asp-route-id="@socio.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Configurar tolerancia
-                                    </a>
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a asp-action="ConfigurarTolerancia"
+                                           asp-route-id="@socio.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Configurar tolerancia
+                                        </a>
+
+                                        <form asp-action="EnviarInvitacion"
+                                              asp-route-id="@socio.Id"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-envelope me-1"></i>
+                                                Enviar invitación
+                                            </button>
+                                        </form>
+
+                                    </div>
                                 </td>
                             </tr>
                         }

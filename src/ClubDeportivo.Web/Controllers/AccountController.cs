@@ -55,6 +55,20 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // Verificar que el socio haya confirmado su correo electrónico.
+        var usuario = await _userManager.FindByEmailAsync(model.Email);
+
+        if (usuario is not null &&
+            usuario.SocioId.HasValue &&
+            !usuario.EmailConfirmed)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Debes confirmar tu correo electrónico antes de iniciar sesión.");
+
+            return View(model);
+        }
+
         var resultado = await _signInManager.PasswordSignInAsync(
             model.Email,
             model.Password,
