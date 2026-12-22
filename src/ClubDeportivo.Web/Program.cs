@@ -2,6 +2,7 @@ using ClubDeportivo.Web.Data;
 using ClubDeportivo.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ClubDeportivo.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +41,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
 
 var app = builder.Build();
 
