@@ -124,6 +124,17 @@
         </a>
     </li>
 }
+@if (User.IsInRole("Administrador") ||
+     User.IsInRole("Secretaria"))
+{
+    <li class="nav-item">
+        <a class="nav-link"
+           asp-controller="PanelMora"
+           asp-action="Index">
+            Panel de mora
+        </a>
+    </li>
+}
 
                             @if (User.IsInRole("Socio"))
                             {
