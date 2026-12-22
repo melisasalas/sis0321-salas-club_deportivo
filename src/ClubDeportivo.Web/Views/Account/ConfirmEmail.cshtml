@@ -1,0 +1,25 @@
+
+@{
+    ViewData["Title"] = "Confirmación de correo";
+}
+
+<div class="container mt-4">
+    @if (ViewBag.Exito == true)
+    {
+        <div class="alert alert-success">
+            <h4>Correo confirmado</h4>
+            <p>@ViewBag.Mensaje</p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <h4>No se pudo confirmar el correo</h4>
+            <p>@ViewBag.Mensaje</p>
+        </div>
+    }
+
+    <a asp-action="Login" class="btn btn-primary">
+        Ir al inicio de sesión
+    </a>
+</div>
