@@ -21,6 +21,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<SaldoSocioView> SaldosSocios =>
         Set<SaldoSocioView>();
 
+    public DbSet<AlertaMoraView> AlertasMora =>
+        Set<AlertaMoraView>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -60,9 +63,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .IsUnique()
             .HasFilter("\"SocioId\" IS NOT NULL");
 
-        // Vista SQL de consulta: no genera una tabla.
         builder.Entity<SaldoSocioView>()
             .HasNoKey()
             .ToView("vw_saldos_socios");
+
+        builder.Entity<AlertaMoraView>()
+            .HasNoKey()
+            .ToView("vw_alertas_mora");
     }
 }

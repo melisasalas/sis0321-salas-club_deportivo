@@ -1,0 +1,115 @@
+@model IEnumerable<ClubDeportivo.Web.Models.ReadModels.AlertaMoraView>
+
+@{
+    ViewData["Title"] = "Alertas de mora";
+
+    var totalAlertas = Model.Count();
+    var brechaTotal = Model.Sum(a => a.Brecha);
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Alertas de mora</h2>
+
+    <p class="text-muted mb-0">
+        Socios que superaron su tolerancia de cuotas vencidas impagas.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Socios en alerta</p>
+                <h2 class="fw-bold text-danger">
+                    @totalAlertas
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Brecha total</p>
+                <h2 class="fw-bold">
+                    @brechaTotal cuotas
+                </h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <h5 class="text-success">
+                    No existen socios en alerta.
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Ningún socio ha superado su tolerancia configurada.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Socio</th>
+                            <th>Documento</th>
+                            <th>Cuotas vencidas impagas</th>
+                            <th>Tolerancia</th>
+                            <th>Brecha</th>
+                            <th>Fecha de corte</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var alerta in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @alerta.Nombre @alerta.Apellido
+                                </td>
+
+                                <td>@alerta.Documento</td>
+
+                                <td>
+                                    @alerta.CuotasVencidasImpagas
+                                </td>
+
+                                <td>@alerta.CuotasTolerancia</td>
+
+                                <td>
+                                    <span class="badge bg-danger">
+                                        +@alerta.Brecha
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @alerta.FechaCorte.ToString("dd/MM/yyyy")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+
+        <div class="alert alert-info mt-3 mb-0">
+            La alerta se genera únicamente cuando las cuotas vencidas
+            impagas superan la tolerancia. La igualdad y los valores
+            NULL no generan alertas.
+        </div>
+
+    </div>
+</div>
