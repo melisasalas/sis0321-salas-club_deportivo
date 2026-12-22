@@ -1,0 +1,110 @@
+@model ClubDeportivo.Web.Models.ViewModels.ResumenMoraViewModel
+
+@{
+    ViewData["Title"] = "Resumen de mora";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">
+        Resumen de gestión de mora
+    </h2>
+
+    <p class="text-muted mb-0">
+        Información para priorizar la gestión de cobro de cuotas del club.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+
+        <h5 class="fw-bold mb-3">
+            ¿A qué socios debo gestionar HOY el cobro de cuotas?
+        </h5>
+
+        <p class="text-muted">
+            El sistema identifica a los socios que superaron su tolerancia
+            de cuotas vencidas e impagas.
+        </p>
+
+        <div class="row g-4 mt-2">
+
+            <div class="col-md-6">
+                <div class="border rounded-3 p-4 h-100">
+                    <p class="text-muted mb-2">
+                        Socios en alerta
+                    </p>
+
+                    <h1 class="display-4 fw-bold text-danger">
+                        @Model.TotalSociosEnAlerta
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Socios que superaron su tolerancia.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border rounded-3 p-4 h-100">
+                    <p class="text-muted mb-2">
+                        Brecha total
+                    </p>
+
+                    <h1 class="display-4 fw-bold">
+                        @Model.BrechaTotal
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Cuotas por encima de las tolerancias configuradas.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <span class="text-muted">
+                Fecha de corte del cálculo
+            </span>
+
+            <strong>
+                @(Model.FechaCorte?.ToString("dd/MM/yyyy")
+                    ?? "Sin datos de alertas")
+            </strong>
+        </div>
+
+    </div>
+</div>
+
+@if (Model.TotalSociosEnAlerta == 0)
+{
+    <div class="alert alert-success">
+        No existen socios que hayan superado su tolerancia.
+        La brecha total es cero.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        Existen <strong>@Model.TotalSociosEnAlerta</strong>
+        socios que requieren gestión de cobro,
+        con una brecha total de
+        <strong>@Model.BrechaTotal</strong> cuotas.
+    </div>
+}
+
+<div class="d-flex gap-2 flex-wrap">
+    <a asp-controller="PanelMora"
+       asp-action="Index"
+       class="btn btn-primary">
+        Ver panel de prioridades
+    </a>
+
+    <a asp-controller="Alertas"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Consultar alertas
+    </a>
+</div>
