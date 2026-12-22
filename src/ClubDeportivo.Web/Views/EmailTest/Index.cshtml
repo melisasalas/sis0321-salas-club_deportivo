@@ -1,0 +1,50 @@
+
+@model ClubDeportivo.Web.Models.ViewModels.PruebaCorreoViewModel
+
+@{
+    ViewData["Title"] = "Prueba de correo";
+}
+
+<div class="container mt-4">
+    <h2>Prueba de correo electrónico</h2>
+
+    <p class="text-muted">
+        Verifica la conexión del sistema con Brevo.
+    </p>
+
+    @if (TempData["Mensaje"] is string mensaje)
+    {
+        <div class="alert alert-success">
+            @mensaje
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger"></div>
+
+    <form asp-action="Enviar" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Destinatario"
+                   class="form-label"></label>
+
+            <input asp-for="Destinatario"
+                   class="form-control"
+                   placeholder="correo@gmail.com" />
+
+            <span asp-validation-for="Destinatario"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Enviar correo de prueba
+        </button>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Volver
+        </a>
+    </form>
+</div>
