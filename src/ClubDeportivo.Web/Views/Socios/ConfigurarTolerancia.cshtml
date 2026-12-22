@@ -1,0 +1,78 @@
+@model ClubDeportivo.Web.Models.ViewModels.ConfigurarToleranciaViewModel
+
+@{
+    ViewData["Title"] = "Configurar tolerancia";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">
+        ← Volver a socios
+    </a>
+
+    <h2 class="fw-bold mt-3 mb-1">
+        Configurar tolerancia
+    </h2>
+
+    <p class="text-muted">
+        Establece el máximo de cuotas vencidas que puede tolerar este socio.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+        <h5 class="fw-bold mb-3">@Model.NombreSocio</h5>
+
+        <form asp-action="ConfigurarTolerancia" method="post">
+
+            <input type="hidden" asp-for="SocioId" />
+            <input type="hidden" asp-for="NombreSocio" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="CuotasTolerancia"
+                       class="form-label"></label>
+
+                <input asp-for="CuotasTolerancia"
+                       type="number"
+                       min="0"
+                       max="60"
+                       class="form-control"
+                       placeholder="Ejemplo: 1" />
+
+                <span asp-validation-for="CuotasTolerancia"
+                      class="text-danger"></span>
+
+                <small class="text-muted">
+                    Introduce un número igual o mayor a cero.
+                    Puedes dejarlo vacío para mantener la tolerancia sin configurar (NULL).
+                </small>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Importante:</strong>
+                la alerta se generará solamente cuando las cuotas vencidas
+                impagas superen la tolerancia configurada.
+                La igualdad no genera alerta.
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Guardar tolerancia
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

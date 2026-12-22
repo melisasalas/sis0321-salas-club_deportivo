@@ -97,4 +97,59 @@ public class SociosController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    // GET: /Socios/ConfigurarTolerancia/5
+    [HttpGet]
+    public async Task<IActionResult> ConfigurarTolerancia(int id)
+    {
+        var socio = await _context.Socios
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (socio is null)
+        {
+            return NotFound();
+        }
+
+        var modelo = new ConfigurarToleranciaViewModel
+        {
+            SocioId = socio.Id,
+            NombreSocio = $"{socio.Nombre} {socio.Apellido}",
+            CuotasTolerancia = socio.CuotasTolerancia
+        };
+
+        return View(modelo);
+    }
+
+    // POST: /Socios/ConfigurarTolerancia
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfigurarTolerancia(
+        ConfigurarToleranciaViewModel modelo)
+    {
+        var socio = await _context.Socios
+            .FirstOrDefaultAsync(s => s.Id == modelo.SocioId);
+
+        if (socio is null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            modelo.NombreSocio =
+                $"{socio.Nombre} {socio.Apellido}";
+
+            return View(modelo);
+        }
+
+        socio.CuotasTolerancia = modelo.CuotasTolerancia;
+
+        await _context.SaveChangesAsync();
+
+        TempData["MensajeExito"] =
+            $"La tolerancia de {socio.Nombre} {socio.Apellido} fue actualizada correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
 }

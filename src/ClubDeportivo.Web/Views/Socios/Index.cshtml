@@ -8,22 +8,21 @@
     <div>
         <h2 class="fw-bold mb-1">Gestión de socios</h2>
         <p class="text-muted mb-0">
-            Consulta los socios registrados en el club deportivo.
+            Consulta y administra los socios del club deportivo.
         </p>
     </div>
 
     <a asp-action="Create" class="btn btn-primary">
-        <i class="bi bi-person-plus"></i>
         Registrar socio
     </a>
 </div>
 
 @if (TempData["MensajeExito"] != null)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <div class="alert alert-success alert-dismissible fade show">
         @TempData["MensajeExito"]
         <button type="button" class="btn-close"
-                data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                data-bs-dismiss="alert"></button>
     </div>
 }
 
@@ -34,9 +33,6 @@
         {
             <div class="text-center py-5">
                 <h5 class="text-muted">Todavía no hay socios registrados.</h5>
-                <p class="text-muted">
-                    Comienza registrando el primer socio del club.
-                </p>
                 <a asp-action="Create" class="btn btn-primary">
                     Registrar primer socio
                 </a>
@@ -50,10 +46,10 @@
                         <tr>
                             <th>Nombre completo</th>
                             <th>Documento</th>
-                            <th>Teléfono</th>
-                            <th>Correo electrónico</th>
+                            <th>Correo</th>
                             <th>Tolerancia</th>
                             <th>Estado</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
 
@@ -68,30 +64,35 @@
                                 <td>@socio.Documento</td>
 
                                 <td>
-                                    @(string.IsNullOrWhiteSpace(socio.Telefono)
-                                        ? "No registrado"
-                                        : socio.Telefono)
+                                    @(socio.Correo ?? "No registrado")
                                 </td>
 
                                 <td>
-                                    @(string.IsNullOrWhiteSpace(socio.Correo)
-                                        ? "No registrado"
-                                        : socio.Correo)
-                                </td>
-
-                                <td>
-                                    @(socio.CuotasTolerancia?.ToString() ?? "No configurada")
+                                    @(socio.CuotasTolerancia?.ToString()
+                                        ?? "Sin configurar")
                                 </td>
 
                                 <td>
                                     @if (socio.Activo)
                                     {
-                                        <span class="badge bg-success">Activo</span>
+                                        <span class="badge bg-success">
+                                            Activo
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">Inactivo</span>
+                                        <span class="badge bg-secondary">
+                                            Inactivo
+                                        </span>
                                     }
+                                </td>
+
+                                <td>
+                                    <a asp-action="ConfigurarTolerancia"
+                                       asp-route-id="@socio.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Configurar tolerancia
+                                    </a>
                                 </td>
                             </tr>
                         }
@@ -99,9 +100,9 @@
                 </table>
             </div>
 
-            <div class="text-muted small mt-2">
-                Total de socios registrados: @Model.Count()
-            </div>
+            <p class="text-muted small mb-0">
+                Total de socios: @Model.Count()
+            </p>
         }
     </div>
 </div>
