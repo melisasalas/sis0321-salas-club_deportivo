@@ -1,4 +1,4 @@
-@startuml
+@startuml ObjetosDataset
 object "socioA : Socio" as A {
   Id = 1
   Nombre = "Socio"

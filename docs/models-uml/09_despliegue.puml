@@ -1,4 +1,4 @@
-@startuml
+@startuml Despliegue
 node "Equipo cliente" {
   artifact "Navegador web" as Browser
 }

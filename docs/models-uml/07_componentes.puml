@@ -1,4 +1,4 @@
-@startuml
+@startuml Componentes
 skinparam componentStyle rectangle
 
 actor "Usuario del sistema" as User

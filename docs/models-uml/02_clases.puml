@@ -1,4 +1,4 @@
-@startuml
+@startuml DiagramaClases
 skinparam classAttributeIconSize 0
 
 class ApplicationUser {

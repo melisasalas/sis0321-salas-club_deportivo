@@ -1,4 +1,4 @@
-@startuml
+@startuml SecuenciaRegistrarPago
 actor Secretaria
 boundary "Vista Registrar pago" as Vista
 control "PagosController" as Controller

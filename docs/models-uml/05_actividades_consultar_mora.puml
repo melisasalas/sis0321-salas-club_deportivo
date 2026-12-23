@@ -1,4 +1,4 @@
-@startuml
+@startuml ActividadesConsultarMora
 start
 :Secretaria inicia sesión;
 :Abre Panel de mora;

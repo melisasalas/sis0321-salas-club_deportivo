@@ -1,4 +1,4 @@
-@startuml
+@startuml Paquetes
 skinparam packageStyle rectangle
 
 package "ClubDeportivo.Web" {
