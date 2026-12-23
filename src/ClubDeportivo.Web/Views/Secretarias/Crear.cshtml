@@ -1,0 +1,54 @@
+
+@model ClubDeportivo.Web.Models.ViewModels.SecretariaViewModel
+
+@{
+    ViewData["Title"] = "Crear secretaria";
+}
+
+<div class="container py-4">
+    <h2>Registrar secretaria</h2>
+
+    <p class="text-muted">
+        Se creará una cuenta y se enviará una invitación al correo indicado.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Crear" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control" />
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Crear y enviar invitación
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Volver
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

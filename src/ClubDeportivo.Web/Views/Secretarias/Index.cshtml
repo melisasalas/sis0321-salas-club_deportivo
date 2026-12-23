@@ -1,0 +1,95 @@
+
+@model IEnumerable<ClubDeportivo.Web.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Gestión de secretarias";
+}
+
+<div class="container py-4">
+    <h2>Gestión de secretarias</h2>
+
+    <p class="text-muted">
+        Administración de cuentas con permisos de secretaria.
+    </p>
+
+    @if (TempData["MensajeExito"] is string exito)
+    {
+        <div class="alert alert-success">@exito</div>
+    }
+
+    @if (TempData["MensajeError"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <a asp-action="Crear" class="btn btn-primary mb-3">
+        Crear secretaria
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Correo electrónico</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    Todavía no hay secretarias registradas.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var secretaria in Model)
+                            {
+                                <tr>
+                                    <td>@secretaria.Email</td>
+                                    <td>
+                                        @if (secretaria.EmailConfirmed)
+                                        {
+                                            <span class="badge bg-success">
+                                                Correo confirmado
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pendiente de activación
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!secretaria.EmailConfirmed)
+                                        {
+                                            <form asp-action="EnviarInvitacion"
+                                                  method="post">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@secretaria.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-primary btn-sm">
+                                                    Reenviar invitación
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

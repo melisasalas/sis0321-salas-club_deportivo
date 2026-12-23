@@ -30,6 +30,10 @@ public class AccountController : Controller
         _logger = logger;
     }
 
+    // =========================================================
+    // INICIAR SESIÓN
+    // =========================================================
+
     [HttpGet]
     [AllowAnonymous]
     public IActionResult Login(string? returnUrl = null)
@@ -55,9 +59,10 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Verificar que el socio haya confirmado su correo electrónico.
-        var usuario = await _userManager.FindByEmailAsync(model.Email);
+        var usuario = await _userManager.FindByEmailAsync(
+            model.Email.Trim());
 
+        // Los socios deben confirmar su correo antes de ingresar.
         if (usuario is not null &&
             usuario.SocioId.HasValue &&
             !usuario.EmailConfirmed)
@@ -70,7 +75,7 @@ public class AccountController : Controller
         }
 
         var resultado = await _signInManager.PasswordSignInAsync(
-            model.Email,
+            model.Email.Trim(),
             model.Password,
             model.RememberMe,
             lockoutOnFailure: true);
@@ -102,6 +107,10 @@ public class AccountController : Controller
         return View(model);
     }
 
+    // =========================================================
+    // RECUPERAR CONTRASEÑA
+    // =========================================================
+
     [HttpGet]
     [AllowAnonymous]
     public IActionResult ForgotPassword()
@@ -120,58 +129,67 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
+        var usuario = await _userManager.FindByEmailAsync(
+            model.Email.Trim());
 
-        if (user is not null)
+        // No revelar si el correo está registrado.
+        if (usuario is not null)
         {
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-
-            var code = WebEncoders.Base64UrlEncode(
-                Encoding.UTF8.GetBytes(token));
-
-            var callbackUrl = Url.Action(
-                nameof(ResetPassword),
-                "Account",
-                new { email = model.Email, code },
-                Request.Scheme);
-
-            if (callbackUrl is not null)
+            try
             {
-                var enlaceSeguro = HtmlEncoder.Default.Encode(callbackUrl);
+                var token = await _userManager
+                    .GeneratePasswordResetTokenAsync(usuario);
 
-                var html = $"""
-                    <div style="font-family:Arial,sans-serif;padding:24px">
-                        <h2>Club Deportivo</h2>
-                        <p>Recibimos una solicitud para restablecer tu contraseña.</p>
-                        <p>
-                            <a href="{enlaceSeguro}"
-                               style="background:#2563eb;color:white;
-                               padding:12px 20px;text-decoration:none;
-                               border-radius:6px">
-                               Restablecer contraseña
-                            </a>
-                        </p>
-                        <p>Si no solicitaste este cambio, ignora este mensaje.</p>
-                    </div>
-                    """;
+                var codigo = WebEncoders.Base64UrlEncode(
+                    Encoding.UTF8.GetBytes(token));
 
-                try
+                var enlace = Url.Action(
+                    nameof(ResetPassword),
+                    "Account",
+                    new
+                    {
+                        email = usuario.Email,
+                        code = codigo
+                    },
+                    Request.Scheme);
+
+                if (enlace is not null)
                 {
+                    var enlaceSeguro = HtmlEncoder.Default.Encode(enlace);
+
+                    var html = $"""
+                        <div style="font-family:Arial,sans-serif;padding:24px">
+                            <h2>Club Deportivo</h2>
+                            <p>Recibimos una solicitud para restablecer tu contraseña.</p>
+                            <p>
+                                <a href="{enlaceSeguro}"
+                                   style="background:#713b91;color:white;
+                                   padding:12px 20px;text-decoration:none;
+                                   border-radius:6px">
+                                   Restablecer contraseña
+                                </a>
+                            </p>
+                            <p>Si no solicitaste este cambio, ignora este mensaje.</p>
+                        </div>
+                        """;
+
                     await _emailService.EnviarAsync(
-                        model.Email,
+                        usuario.Email!,
                         "Recuperación de contraseña - Club Deportivo",
                         html);
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogError(
-                        ex,
-                        "Error enviando recuperación de contraseña.");
-                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Error enviando recuperación de contraseña a {Email}.",
+                    usuario.Email);
             }
         }
 
-        return RedirectToAction(nameof(ForgotPasswordConfirmation));
+        return RedirectToAction(
+            nameof(ForgotPasswordConfirmation));
     }
 
     [HttpGet]
@@ -180,6 +198,11 @@ public class AccountController : Controller
     {
         return View();
     }
+
+    // =========================================================
+    // RESTABLECER CONTRASEÑA
+    // También se utiliza para activar invitaciones.
+    // =========================================================
 
     [HttpGet]
     [AllowAnonymous]
@@ -190,7 +213,8 @@ public class AccountController : Controller
         if (string.IsNullOrWhiteSpace(email) ||
             string.IsNullOrWhiteSpace(code))
         {
-            return BadRequest("El enlace de recuperación no es válido.");
+            return BadRequest(
+                "El enlace de recuperación no es válido.");
         }
 
         return View(new ResetPasswordViewModel
@@ -211,11 +235,13 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
+        var usuario = await _userManager.FindByEmailAsync(
+            model.Email.Trim());
 
-        if (user is null)
+        if (usuario is null)
         {
-            return RedirectToAction(nameof(ResetPasswordConfirmation));
+            return RedirectToAction(
+                nameof(ResetPasswordConfirmation));
         }
 
         string token;
@@ -235,21 +261,50 @@ public class AccountController : Controller
         }
 
         var resultado = await _userManager.ResetPasswordAsync(
-            user,
+            usuario,
             token,
             model.Password);
 
-        if (resultado.Succeeded)
+        if (!resultado.Succeeded)
         {
-            return RedirectToAction(nameof(ResetPasswordConfirmation));
+            foreach (var error in resultado.Errors)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description);
+            }
+
+            return View(model);
         }
 
-        foreach (var error in resultado.Errors)
+        // Si el usuario demuestra que tiene acceso al correo
+        // mediante el enlace de configuración, confirmamos su email.
+        if (!usuario.EmailConfirmed)
         {
-            ModelState.AddModelError(string.Empty, error.Description);
+            var tokenConfirmacion = await _userManager
+                .GenerateEmailConfirmationTokenAsync(usuario);
+
+            var confirmacion = await _userManager.ConfirmEmailAsync(
+                usuario,
+                tokenConfirmacion);
+
+            if (!confirmacion.Succeeded)
+            {
+                _logger.LogError(
+                    "La contraseña se actualizó, pero no se pudo confirmar el correo de {Email}.",
+                    usuario.Email);
+
+                foreach (var error in confirmacion.Errors)
+                {
+                    _logger.LogError(
+                        "Error de confirmación: {Description}",
+                        error.Description);
+                }
+            }
         }
 
-        return View(model);
+        return RedirectToAction(
+            nameof(ResetPasswordConfirmation));
     }
 
     [HttpGet]
@@ -258,6 +313,10 @@ public class AccountController : Controller
     {
         return View();
     }
+
+    // =========================================================
+    // CONFIRMAR CORREO ELECTRÓNICO
+    // =========================================================
 
     [HttpGet]
     [AllowAnonymous]
@@ -268,17 +327,21 @@ public class AccountController : Controller
         if (string.IsNullOrWhiteSpace(userId) ||
             string.IsNullOrWhiteSpace(code))
         {
-            ViewBag.Mensaje = "El enlace de confirmación no es válido.";
+            ViewBag.Mensaje =
+                "El enlace de confirmación no es válido.";
+
             ViewBag.Exito = false;
+
             return View();
         }
 
-        var user = await _userManager.FindByIdAsync(userId);
+        var usuario = await _userManager.FindByIdAsync(userId);
 
-        if (user is null)
+        if (usuario is null)
         {
             ViewBag.Mensaje = "No se encontró la cuenta.";
             ViewBag.Exito = false;
+
             return View();
         }
 
@@ -291,20 +354,30 @@ public class AccountController : Controller
         }
         catch (FormatException)
         {
-            ViewBag.Mensaje = "El enlace de confirmación no es válido.";
+            ViewBag.Mensaje =
+                "El enlace de confirmación no es válido.";
+
             ViewBag.Exito = false;
+
             return View();
         }
 
-        var resultado = await _userManager.ConfirmEmailAsync(user, token);
+        var resultado = await _userManager.ConfirmEmailAsync(
+            usuario,
+            token);
 
         ViewBag.Exito = resultado.Succeeded;
+
         ViewBag.Mensaje = resultado.Succeeded
             ? "Tu correo electrónico fue confirmado correctamente."
             : "No se pudo confirmar el correo. El enlace puede haber caducado.";
 
         return View();
     }
+
+    // =========================================================
+    // CERRAR SESIÓN
+    // =========================================================
 
     [HttpPost]
     [Authorize]
@@ -313,8 +386,14 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
 
-        return RedirectToAction("Login", "Account");
+        return RedirectToAction(
+            "Login",
+            "Account");
     }
+
+    // =========================================================
+    // ACCESO DENEGADO
+    // =========================================================
 
     [HttpGet]
     [AllowAnonymous]

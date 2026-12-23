@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,234 +8,221 @@
 
     <script type="importmap"></script>
 
-    <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" />
 
-    <link rel="stylesheet"
-          href="~/css/site.css"
-          asp-append-version="true" />
-
-    <link rel="stylesheet"
-          href="~/ClubDeportivo.Web.styles.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/ClubDeportivo.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-            <div class="container">
+    <div class="app-wrapper">
 
-                <a class="navbar-brand fw-bold"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    Club Deportivo
-                </a>
+        <!-- MENÚ LATERAL -->
+        <aside class="sidebar" id="sidebar">
 
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#menuPrincipal"
-                        aria-controls="menuPrincipal"
-                        aria-expanded="false"
-                        aria-label="Mostrar navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <div class="brand-icon">♜</div>
+                <div class="brand-text">
+                    <span class="brand-name">Club Deportivo</span>
+                    <span class="brand-subtitle">Sistema de gestión deportiva</span>
+                </div>
+            </a>
 
-                <div class="collapse navbar-collapse"
-                     id="menuPrincipal">
+            <button class="mobile-menu-button"
+                    type="button"
+                    aria-label="Abrir menú"
+                    aria-expanded="false"
+                    onclick="var s=document.getElementById('sidebar'); s.classList.toggle('mobile-open'); this.setAttribute('aria-expanded',s.classList.contains('mobile-open'));">
+                <span>☰</span>
+                <span>Menú</span>
+            </button>
 
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <nav class="sidebar-nav">
 
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Home"
-                                   asp-action="Index">
-                                    Inicio
-                                </a>
-                            </li>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="menu-label">Principal</div>
 
-                            @if (User.IsInRole("Administrador"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link"
-                                       asp-controller="Home"
-                                       asp-action="Privacy">
-                                        Administración
-                                    </a>
-                                </li>
-                            }
+                    <a class="sidebar-link" asp-controller="Home" asp-action="Index">
+                        <span class="menu-icon">⌂</span>
+                        <span>Inicio</span>
+                    </a>
 
-                            @if (User.IsInRole("Administrador") ||
-                                 User.IsInRole("Secretaria"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link"
-                                       asp-controller="Socios"
-                                       asp-action="Index">
-                                        Gestión de socios
-                                    </a>
-                                </li>
-                            }
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <div class="menu-label">Administración</div>
 
-                            @if (User.IsInRole("Administrador") ||
-                                 User.IsInRole("Secretaria"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link"
-                                       asp-controller="Cuotas"
-                                       asp-action="Index">
-                                        Gestión de cuotas
-                                    </a>
-                                </li>
-                            }
+                        <a class="sidebar-link" asp-controller="Secretarias" asp-action="Index">
+                            <span class="menu-icon">⚙</span>
+                            <span>Gestión de secretarias</span>
+                        </a>
+                    }
 
-                            @if (User.IsInRole("Administrador") ||
-                                 User.IsInRole("Secretaria"))
-       {
-                              <li class="nav-item">
-        <a class="nav-link"
-           asp-controller="Pagos"
-           asp-action="Index">
-            Gestión de pagos
-        </a>
-    </li>
-}
-@if (User.IsInRole("Administrador") ||
-     User.IsInRole("Secretaria"))
-{
-    <li class="nav-item">
-        <a class="nav-link"
-           asp-controller="Saldos"
-           asp-action="Index">
-            Consulta de saldos
-        </a>
-    </li>
-}
-@if (User.IsInRole("Administrador") ||
-     User.IsInRole("Secretaria"))
-{
-    <li class="nav-item">
-        <a class="nav-link"
-           asp-controller="Alertas"
-           asp-action="Index">
-            Alertas de mora
-        </a>
-    </li>
-}
-@if (User.IsInRole("Administrador") ||
-     User.IsInRole("Secretaria"))
-{
-    <li class="nav-item">
-        <a class="nav-link"
-           asp-controller="PanelMora"
-           asp-action="Index">
-            Panel de mora
-        </a>
-    </li>
-}
-@if (User.IsInRole("Administrador") ||
-     User.IsInRole("Secretaria"))
-{
-    <li class="nav-item">
-        <a class="nav-link"
-           asp-controller="Resumen"
-           asp-action="Index">
-            Resumen de mora
-        </a>
-    </li>
-}
+                    @if (User.IsInRole("Administrador") || User.IsInRole("Secretaria"))
+                    {
+                        <div class="menu-label">Gestión del club</div>
 
-                            @if (User.IsInRole("Socio"))
-                            {
-                                <li class="nav-item">
-                                    <span class="nav-link text-white-50">
-                                        Mis cuotas (próximamente)
-                                    </span>
-                                </li>
-                            }
-                        }
+                        <a class="sidebar-link" asp-controller="Socios" asp-action="Index">
+                            <span class="menu-icon">♙</span>
+                            <span>Gestión de socios</span>
+                        </a>
 
-                    </ul>
+                        <a class="sidebar-link" asp-controller="Cuotas" asp-action="Index">
+                            <span class="menu-icon">▤</span>
+                            <span>Gestión de cuotas</span>
+                        </a>
 
-                    <ul class="navbar-nav align-items-lg-center">
+                        <a class="sidebar-link" asp-controller="Pagos" asp-action="Index">
+                            <span class="menu-icon">＄</span>
+                            <span>Gestión de pagos</span>
+                        </a>
 
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item me-lg-3">
-                                <span class="navbar-text text-white">
-                                    @User.Identity.Name
+                        <div class="menu-label">Control financiero</div>
 
-                                    @if (User.IsInRole("Administrador"))
-                                    {
-                                        <span class="badge bg-primary ms-1">
-                                            Administrador
-                                        </span>
-                                    }
-                                    else if (User.IsInRole("Secretaria"))
-                                    {
-                                        <span class="badge bg-success ms-1">
-                                            Secretaria
-                                        </span>
-                                    }
-                                    else if (User.IsInRole("Socio"))
-                                    {
-                                        <span class="badge bg-info text-dark ms-1">
-                                            Socio
-                                        </span>
-                                    }
-                                </span>
-                            </li>
+                        <a class="sidebar-link" asp-controller="Saldos" asp-action="Index">
+                            <span class="menu-icon">◫</span>
+                            <span>Consulta de saldos</span>
+                        </a>
 
-                            <li class="nav-item">
-                                <form asp-controller="Account"
-                                      asp-action="Logout"
-                                      method="post">
+                        <a class="sidebar-link" asp-controller="Alertas" asp-action="Index">
+                            <span class="menu-icon">♧</span>
+                            <span>Alertas de mora</span>
+                        </a>
 
-                                    @Html.AntiForgeryToken()
+                        <a class="sidebar-link" asp-controller="PanelMora" asp-action="Index">
+                            <span class="menu-icon">▥</span>
+                            <span>Panel de mora</span>
+                        </a>
 
-                                    <button type="submit"
-                                            class="btn btn-outline-light btn-sm">
-                                        Cerrar sesión
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-outline-light btn-sm"
-                                   asp-controller="Account"
-                                   asp-action="Login">
-                                    Iniciar sesión
-                                </a>
-                            </li>
-                        }
+                        <a class="sidebar-link" asp-controller="Resumen" asp-action="Index">
+                            <span class="menu-icon">▦</span>
+                            <span>Resumen de mora</span>
+                        </a>
+                    }
 
-                    </ul>
+                    @if (User.IsInRole("Socio"))
+                    {
+                        <div class="menu-label">Mi espacio</div>
+
+                        <a class="sidebar-link" href="javascript:void(0)">
+                            <span class="menu-icon">▤</span>
+                            <span>Mis cuotas (próximamente)</span>
+                        </a>
+                    }
+                }
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">
+                    <div class="sidebar-note-icon">✦</div>
+                    <div>
+                        <strong>Club Deportivo</strong>
+                        <span>Organización y control inteligente de socios y cuotas.</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-version">SISTEMA DE GESTIÓN · 2026</div>
+            </div>
+
+        </aside>
+
+        <!-- ÁREA PRINCIPAL -->
+        <div class="main-container">
+
+            <!-- BARRA SUPERIOR -->
+            <header class="topbar">
+
+                <div class="topbar-heading">
+                    <span class="topbar-eyebrow">CLUB DEPORTIVO</span>
+                    <h1 class="topbar-title">Panel de gestión</h1>
+                    <p class="topbar-subtitle">Control de socios, cuotas y seguimiento de mora</p>
+                </div>
+
+                <div class="user-info">
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-avatar">♙</div>
+
+                        <div class="user-details">
+                            <div class="user-name">@User.Identity.Name</div>
+
+                            <div class="user-role">
+                                @if (User.IsInRole("Administrador"))
+                                {
+                                    <span class="role-badge">Administrador</span>
+                                }
+                                else if (User.IsInRole("Secretaria"))
+                                {
+                                    <span class="role-badge">Secretaria</span>
+                                }
+                                else if (User.IsInRole("Socio"))
+                                {
+                                    <span class="role-badge">Socio</span>
+                                }
+                            </div>
+                        </div>
+
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-logout">
+                                <span>↪</span>
+                                <span>Cerrar sesión</span>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn-login" asp-controller="Account" asp-action="Login">
+                            Iniciar sesión
+                        </a>
+                    }
 
                 </div>
-            </div>
-        </nav>
-    </header>
 
-    <main role="main" class="container py-4">
-        @RenderBody()
-    </main>
+            </header>
 
-    <footer class="border-top footer text-muted py-3 mt-4">
-        <div class="container text-center">
-            &copy; 2026 - Sistema de Gestión de Cuotas - Club Deportivo
+            <!-- CONTENIDO DE CADA VISTA -->
+            <main role="main" class="content-area">
+                @RenderBody()
+            </main>
+
+            <!-- PIE DE PÁGINA -->
+            <footer class="app-footer">
+                <span>© 2026 Club Deportivo</span>
+                <span class="footer-separator">·</span>
+                <span>Sistema de gestión de socios y cuotas</span>
+            </footer>
+
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
     <script src="~/js/site.js" asp-append-version="true"></script>
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const links = document.querySelectorAll(".sidebar-link[href^='/']");
+            const currentPath = location.pathname.toLowerCase().replace(/\/$/, "");
+
+            links.forEach(function (link) {
+                const linkPath = new URL(link.href, location.origin)
+                    .pathname.toLowerCase().replace(/\/$/, "");
+
+                if (currentPath === linkPath ||
+                    (linkPath && currentPath.startsWith(linkPath + "/"))) {
+                    link.classList.add("active");
+                }
+            });
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

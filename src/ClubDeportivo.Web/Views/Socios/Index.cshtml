@@ -1,130 +1,687 @@
-
 @model IEnumerable<ClubDeportivo.Web.Models.Entities.Socio>
 
 @{
-    ViewData["Title"] = "Socios";
+    ViewData["Title"] = "Gestión de socios";
+
+    var totalSocios = Model.Count();
+    var sociosActivos = Model.Count(s => s.Activo);
+    var sociosInactivos = totalSocios - sociosActivos;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold mb-1">Gestión de socios</h2>
-        <p class="text-muted mb-0">
-            Consulta y administra los socios del club deportivo.
-        </p>
+<style>
+    .gestion-socios {
+        --bg: #171020;
+        --surface: #21172D;
+        --surface-2: #2B1E3A;
+        --surface-3: #342445;
+        --purple: #A879DB;
+        --purple-light: #CDB0F2;
+        --purple-dark: #7950A5;
+        --text: #F2EAFB;
+        --muted: #B2A2C5;
+        --border: #443052;
+        --green: #79C99A;
+        --red: #E58B9A;
+        color: var(--text);
+        font-family: "Segoe UI", Arial, sans-serif;
+        max-width: 1240px;
+        margin: 0 auto;
+    }
+
+    .gestion-socios * { box-sizing: border-box; }
+
+    .gs-header {
+        background: linear-gradient(125deg, #251833, #493064 60%, #7950A5);
+        border: 1px solid #60427B;
+        border-radius: 22px;
+        padding: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 23px;
+        box-shadow: 0 12px 35px rgba(0,0,0,.22);
+    }
+
+    .gs-header::after {
+        content: "✦";
+        position: absolute;
+        right: 35px;
+        top: -53px;
+        font-size: 205px;
+        color: rgba(255,255,255,.07);
+        pointer-events: none;
+    }
+
+    .gs-header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .gs-header h2 {
+        font-size: clamp(23px, 3vw, 29px);
+        font-weight: 850;
+        margin: 14px 0 7px;
+        letter-spacing: -.5px;
+    }
+
+    .gs-header p {
+        color: #E0D1F0;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .gs-header-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .gs-btn-new {
+        background: #E9D8FF;
+        color: #39234F;
+        padding: 12px 17px;
+        border: 1px solid #D5B9F4;
+        border-radius: 11px;
+        font-size: 12px;
+        font-weight: 850;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: .22s;
+        white-space: nowrap;
+        box-shadow: 0 5px 15px rgba(0,0,0,.15);
+    }
+
+    .gs-btn-new:hover {
+        background: white;
+        color: #39234F;
+        transform: translateY(-2px);
+    }
+
+    .gs-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .gs-stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 6px 18px rgba(0,0,0,.13);
+        transition: .22s;
+    }
+
+    .gs-stat-card:hover {
+        transform: translateY(-3px);
+        border-color: #76538F;
+        box-shadow: 0 10px 24px rgba(0,0,0,.2);
+    }
+
+    .gs-stat-icon {
+        width: 49px;
+        height: 49px;
+        flex: 0 0 49px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 22px;
+    }
+
+    .gs-stat-icon.purple { background: #38264C; color: #D0B1F5; }
+    .gs-stat-icon.green { background: #203B35; color: #86D5AA; }
+    .gs-stat-icon.gray { background: #342D3C; color: #BBAACB; }
+
+    .gs-stat-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .gs-stat-number {
+        font-size: 27px;
+        font-weight: 850;
+        color: var(--text);
+        line-height: 1;
+    }
+
+    .gs-alert {
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 12px;
+        border: 1px solid transparent;
+    }
+
+    .gs-alert.alert-success {
+        background: #203B35;
+        color: #A5E5BD;
+        border-color: #35634D;
+    }
+
+    .gs-alert.alert-danger {
+        background: #442731;
+        color: #F2B3BE;
+        border-color: #70404D;
+    }
+
+    .gs-table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 19px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,.17);
+    }
+
+    .gs-table-header {
+        padding: 21px 23px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(90deg, #251A32, #30213F);
+    }
+
+    .gs-table-title {
+        font-size: 16px;
+        font-weight: 850;
+        color: var(--purple-light);
+        margin: 0 0 5px;
+    }
+
+    .gs-table-subtitle {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .gs-tools { display: flex; gap: 9px; flex-wrap: wrap; }
+    .gs-search { position: relative; }
+
+    .gs-search input {
+        width: 235px;
+        min-height: 40px;
+        border: 1px solid var(--border);
+        background: #191222;
+        border-radius: 10px;
+        padding: 9px 12px 9px 37px;
+        font-size: 12px;
+        color: var(--text);
+        outline: none;
+        transition: .2s;
+    }
+
+    .gs-search input::placeholder { color: #88769C; }
+
+    .gs-search input:focus,
+    .gs-filter:focus {
+        border-color: var(--purple);
+        box-shadow: 0 0 0 3px rgba(168,121,219,.16);
+    }
+
+    .gs-search span {
+        position: absolute;
+        left: 12px;
+        top: 7px;
+        color: var(--purple-light);
+        font-size: 18px;
+    }
+
+    .gs-filter {
+        min-height: 40px;
+        border: 1px solid var(--border);
+        background: #191222;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+        color: var(--text);
+        outline: none;
+    }
+
+    .gs-filter option {
+        background: #21172D;
+        color: white;
+    }
+
+    .gs-table {
+        margin: 0;
+        min-width: 850px;
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text);
+        --bs-table-border-color: var(--border);
+    }
+
+    .gs-table thead th {
+        background: #30213F;
+        color: #CBB0E9;
+        font-size: 10px;
+        font-weight: 850;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .gs-table tbody td {
+        padding: 15px 16px;
+        border-bottom: 1px solid #382943;
+        color: #D8CBE6;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .gs-table tbody tr { transition: .18s; }
+    .gs-table tbody tr:nth-child(even) { background: #261B33; }
+    .gs-table tbody tr:hover { background: #352444; }
+    .gs-table tbody tr:last-child td { border-bottom: none; }
+
+    .gs-person {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 170px;
+    }
+
+    .gs-avatar {
+        width: 41px;
+        height: 41px;
+        flex: 0 0 41px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #69468D, #A879DB);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 850;
+        font-size: 15px;
+        border: 1px solid #986CC2;
+    }
+
+    .gs-person-name {
+        font-weight: 850;
+        color: #F1E6FF;
+        font-size: 12px;
+    }
+
+    .gs-person-label {
+        color: #A995BC;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .gs-email {
+        color: #C5A0EE;
+        text-decoration: none;
+    }
+
+    .gs-email:hover {
+        color: white;
+        text-decoration: underline;
+    }
+
+    .gs-tolerance {
+        display: inline-block;
+        padding: 6px 10px;
+        background: #38264C;
+        color: #D4B8F4;
+        border: 1px solid #59406F;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .gs-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 850;
+    }
+
+    .gs-status.active {
+        background: #203B35;
+        color: #8ED6AB;
+    }
+
+    .gs-status.inactive {
+        background: #37303E;
+        color: #B4A8BE;
+    }
+
+    .gs-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .gs-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .gs-btn-config,
+    .gs-btn-invite {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 11px;
+        border-radius: 9px;
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .gs-btn-config {
+        background: #38264C;
+        border: 1px solid #63477C;
+        color: #D9BDF8;
+    }
+
+    .gs-btn-config:hover {
+        background: #8056A9;
+        border-color: #A879DB;
+        color: white;
+    }
+
+    .gs-btn-invite {
+        background: #30213F;
+        border: 1px solid #59406F;
+        color: #D3B3F1;
+        cursor: pointer;
+    }
+
+    .gs-btn-invite:hover {
+        background: #49305F;
+        color: white;
+    }
+
+    .gs-empty {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .gs-empty-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 23px;
+        background: #38264C;
+        border: 1px solid #59406F;
+        color: #C9A8F0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 17px;
+    }
+
+    .gs-empty h5 {
+        color: #E9D9FA;
+        font-weight: 850;
+        font-size: 16px;
+    }
+
+    .gs-empty p {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    .gs-footer {
+        padding: 15px 22px;
+        border-top: 1px solid var(--border);
+        background: #251A32;
+        color: var(--muted);
+        font-size: 11px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .gs-footer strong { color: var(--purple-light); }
+    .gs-hidden { display: none !important; }
+
+    @@media(max-width: 850px) {
+        .gs-stats { grid-template-columns: 1fr; gap: 11px; }
+    }
+
+    @@media(max-width: 576px) {
+        .gs-header { padding: 23px 19px; }
+        .gs-header-content {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .gs-table-header { padding: 16px; }
+        .gs-tools { width: 100%; }
+        .gs-search { flex: 1; min-width: 0; }
+        .gs-search input { width: 100%; }
+        .gs-filter { max-width: 125px; }
+        .gs-footer { padding: 13px 16px; }
+    }
+</style>
+
+<div class="gestion-socios">
+
+    <div class="gs-header">
+        <div class="gs-header-content d-flex justify-content-between align-items-center gap-3">
+            <div>
+                <span class="gs-header-label">
+                    <span>✦</span> CLUB DEPORTIVO · ADMINISTRACIÓN
+                </span>
+
+                <h2>Gestión de socios</h2>
+
+                <p>Administra a los integrantes y fortalece nuestra comunidad deportiva.</p>
+            </div>
+
+            <a asp-action="Create" class="gs-btn-new">
+                <span aria-hidden="true">＋</span>
+                Registrar socio
+            </a>
+        </div>
     </div>
 
-    <a asp-action="Create" class="btn btn-primary">
-        Registrar socio
-    </a>
-</div>
+    @if (TempData["MensajeExito"] is string exito)
+    {
+        <div class="alert alert-success alert-dismissible fade show gs-alert mb-4" role="alert">
+            ✓ @exito
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
-@* Mensaje de éxito *@
-@if (TempData["MensajeExito"] is string exito)
-{
-    <div class="alert alert-success alert-dismissible fade show">
-        @exito
-        <button type="button" class="btn-close"
-                data-bs-dismiss="alert"></button>
+    @if (TempData["MensajeError"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show gs-alert mb-4" role="alert">
+            ⚠ @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="gs-stats">
+
+        <div class="gs-stat-card">
+            <div class="gs-stat-icon purple">♟</div>
+            <div>
+                <div class="gs-stat-label">Total de socios</div>
+                <div class="gs-stat-number">@totalSocios</div>
+            </div>
+        </div>
+
+        <div class="gs-stat-card">
+            <div class="gs-stat-icon green">✓</div>
+            <div>
+                <div class="gs-stat-label">Socios activos</div>
+                <div class="gs-stat-number">@sociosActivos</div>
+            </div>
+        </div>
+
+        <div class="gs-stat-card">
+            <div class="gs-stat-icon gray">◷</div>
+            <div>
+                <div class="gs-stat-label">Socios inactivos</div>
+                <div class="gs-stat-number">@sociosInactivos</div>
+            </div>
+        </div>
+
     </div>
-}
 
-@* Mensaje de error *@
-@if (TempData["MensajeError"] is string error)
-{
-    <div class="alert alert-danger alert-dismissible fade show">
-        @error
-        <button type="button" class="btn-close"
-                data-bs-dismiss="alert"></button>
-    </div>
-}
+    <div class="gs-table-card">
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body">
+        <div class="gs-table-header">
+            <div>
+                <h5 class="gs-table-title">✦ Directorio de socios</h5>
+                <div class="gs-table-subtitle">
+                    Consulta los datos y administra los registros del club.
+                </div>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="gs-tools">
+                    <div class="gs-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="text" id="buscarSocio" placeholder="Buscar socio..." />
+                    </div>
+
+                    <select id="filtroEstado" class="gs-filter">
+                        <option value="todos">Todos</option>
+                        <option value="activo">Activos</option>
+                        <option value="inactivo">Inactivos</option>
+                    </select>
+                </div>
+            }
+        </div>
 
         @if (!Model.Any())
         {
-            <div class="text-center py-5">
-                <h5 class="text-muted">
-                    Todavía no hay socios registrados.
-                </h5>
-
-                <a asp-action="Create" class="btn btn-primary">
-                    Registrar primer socio
+            <div class="gs-empty">
+                <div class="gs-empty-icon">♧</div>
+                <h5>¡Comencemos a formar nuestro equipo!</h5>
+                <p>Todavía no hay socios registrados. Registra el primero para comenzar.</p>
+                <a asp-action="Create" class="gs-btn-new">
+                    ＋ Registrar primer socio
                 </a>
             </div>
         }
         else
         {
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+                <table class="table gs-table align-middle">
+                    <thead>
                         <tr>
-                            <th>Nombre completo</th>
+                            <th>Socio</th>
                             <th>Documento</th>
-                            <th>Correo</th>
+                            <th>Correo electrónico</th>
                             <th>Tolerancia</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="tablaSocios">
                         @foreach (var socio in Model)
                         {
-                            <tr>
-                                <td class="fw-semibold">
-                                    @socio.Nombre @socio.Apellido
+                            <tr class="gs-socio-row"
+                                data-estado="@(socio.Activo ? "activo" : "inactivo")">
+
+                                <td>
+                                    <div class="gs-person">
+                                        <div class="gs-avatar">
+                                            @(string.IsNullOrWhiteSpace(socio.Nombre)
+                                                ? "S"
+                                                : socio.Nombre.Substring(0, 1).ToUpper())
+                                        </div>
+
+                                        <div>
+                                            <div class="gs-person-name">
+                                                @socio.Nombre @socio.Apellido
+                                            </div>
+                                            <div class="gs-person-label">
+                                                Integrante del club
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
 
                                 <td>@socio.Documento</td>
 
                                 <td>
-                                    @(socio.Correo ?? "No registrado")
+                                    @if (!string.IsNullOrWhiteSpace(socio.Correo))
+                                    {
+                                        <a href="mailto:@socio.Correo" class="gs-email">
+                                            @socio.Correo
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">No registrado</span>
+                                    }
                                 </td>
 
                                 <td>
-                                    @(socio.CuotasTolerancia?.ToString()
-                                        ?? "Sin configurar")
+                                    <span class="gs-tolerance">
+                                        @(socio.CuotasTolerancia?.ToString() ?? "Sin configurar")
+                                    </span>
                                 </td>
 
                                 <td>
                                     @if (socio.Activo)
                                     {
-                                        <span class="badge bg-success">
+                                        <span class="gs-status active">
+                                            <span class="gs-status-dot"></span>
                                             Activo
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">
+                                        <span class="gs-status inactive">
+                                            <span class="gs-status-dot"></span>
                                             Inactivo
                                         </span>
                                     }
                                 </td>
 
                                 <td>
-                                    <div class="d-flex flex-wrap gap-2">
-
+                                    <div class="gs-actions">
                                         <a asp-action="ConfigurarTolerancia"
                                            asp-route-id="@socio.Id"
-                                           class="btn btn-sm btn-outline-primary">
-                                            Configurar tolerancia
+                                           class="gs-btn-config">
+                                            ⚙ Configurar
                                         </a>
 
                                         <form asp-action="EnviarInvitacion"
                                               asp-route-id="@socio.Id"
                                               method="post"
                                               class="d-inline">
-
                                             @Html.AntiForgeryToken()
 
-                                            <button type="submit"
-                                                    class="btn btn-outline-primary btn-sm">
-                                                <i class="bi bi-envelope me-1"></i>
-                                                Enviar invitación
+                                            <button type="submit" class="gs-btn-invite">
+                                                ✉ Invitar
                                             </button>
                                         </form>
-
                                     </div>
                                 </td>
                             </tr>
@@ -133,9 +690,62 @@
                 </table>
             </div>
 
-            <p class="text-muted small mb-0">
-                Total de socios: @Model.Count()
-            </p>
+            <div id="sinResultados" class="gs-empty gs-hidden">
+                <div class="gs-empty-icon">⌕</div>
+                <h5>No encontramos resultados</h5>
+                <p>Prueba con otro nombre, documento o correo electrónico.</p>
+            </div>
+
+            <div class="gs-footer">
+                <span>♟ Total de socios: <strong>@totalSocios</strong></span>
+                <span id="contadorResultados">
+                    Mostrando @totalSocios registros
+                </span>
+            </div>
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const buscar = document.getElementById("buscarSocio");
+            const filtro = document.getElementById("filtroEstado");
+            const filas = document.querySelectorAll(".gs-socio-row");
+            const sinResultados = document.getElementById("sinResultados");
+            const contador = document.getElementById("contadorResultados");
+
+            if (!buscar || !filtro) return;
+
+            function filtrarSocios() {
+
+                const texto = buscar.value.toLowerCase().trim();
+                const estado = filtro.value;
+                let visibles = 0;
+
+                filas.forEach(function (fila) {
+
+                    const contenido = fila.textContent.toLowerCase();
+                    const estadoSocio = fila.dataset.estado;
+
+                    const coincideTexto = contenido.includes(texto);
+                    const coincideEstado = estado === "todos" || estadoSocio === estado;
+                    const mostrar = coincideTexto && coincideEstado;
+
+                    fila.classList.toggle("gs-hidden", !mostrar);
+
+                    if (mostrar) visibles++;
+                });
+
+                sinResultados.classList.toggle("gs-hidden", visibles > 0);
+
+                contador.textContent =
+                    "Mostrando " + visibles + " de " + filas.length + " registros";
+            }
+
+            buscar.addEventListener("input", filtrarSocios);
+            filtro.addEventListener("change", filtrarSocios);
+        });
+    </script>
+}
