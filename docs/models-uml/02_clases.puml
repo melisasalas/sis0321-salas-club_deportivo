@@ -1,0 +1,106 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class ApplicationUser {
+  +string Id
+  +int? SocioId
+  +Socio? Socio
+}
+class IdentityUser
+
+class Socio {
+  +int Id
+  +string Nombre
+  +string Apellido
+  +string Documento
+  +string? Telefono
+  +string? Correo
+  +int? CuotasTolerancia
+  +bool Activo
+  +DateTime FechaRegistro
+}
+
+class Cuota {
+  +int Id
+  +int SocioId
+  +string Periodo
+  +DateTime FechaEmision
+  +DateTime FechaVencimiento
+  +decimal Monto
+  +Pago? Pago
+}
+
+class Pago {
+  +int Id
+  +int CuotaId
+  +DateTime FechaPago
+  +decimal MontoPagado
+  +string MetodoPago
+}
+
+class NotificacionMora {
+  +int Id
+  +int SocioId
+  +DateTime FechaCorte
+  +DateTime FechaIntento
+  +string Destinatario
+  +int CuotasVencidasImpagas
+  +int CuotasTolerancia
+  +int Brecha
+  +string Estado
+  +string? DetalleError
+}
+
+class SaldoSocioView <<read model>> {
+  +int SocioId
+  +int CuotasVencidasImpagas
+  +DateTime FechaCorte
+}
+class AlertaMoraView <<read model>> {
+  +int SocioId
+  +string Nombre
+  +string Apellido
+  +string Documento
+  +int CuotasVencidasImpagas
+  +int CuotasTolerancia
+  +int Brecha
+  +DateTime FechaCorte
+}
+
+interface IEmailService {
+  +EnviarAsync(destinatario, asunto, contenidoHtml, cancellationToken)
+}
+class BrevoEmailService {
+  -HttpClient _httpClient
+  -IConfiguration _configuration
+  +EnviarAsync(...)
+}
+class ApplicationDbContext
+
+IdentityUser <|-- ApplicationUser
+Socio "1" -- "0..*" Cuota : registra
+Cuota "1" -- "0..1" Pago : tiene
+Socio "1" -- "0..1" ApplicationUser : cuenta asociada
+Socio "1" -- "0..*" NotificacionMora : recibe
+IEmailService <|.. BrevoEmailService
+ApplicationDbContext ..> Socio
+ApplicationDbContext ..> Cuota
+ApplicationDbContext ..> Pago
+ApplicationDbContext ..> NotificacionMora
+ApplicationDbContext ..> SaldoSocioView
+ApplicationDbContext ..> AlertaMoraView
+
+note right of Cuota
+Restricción única:
+(SocioId, Periodo)
+end note
+note right of Pago
+CuotaId es único.
+Una cuota no puede
+tener dos pagos.
+end note
+note bottom of SaldoSocioView
+Saldo calculado desde Cuota y Pago;
+no se almacena manualmente.
+end note
+@enduml

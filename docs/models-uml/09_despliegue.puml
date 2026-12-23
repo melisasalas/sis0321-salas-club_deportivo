@@ -1,0 +1,29 @@
+@startuml
+node "Equipo cliente" {
+  artifact "Navegador web" as Browser
+}
+
+node "Equipo servidor / desarrollo" {
+  node "ASP.NET Core" as AppNode {
+    artifact "ClubDeportivo.Web.dll" as App
+    component "MVC + Razor" as MVC
+    component "ASP.NET Core Identity" as Identity
+    component "EF Core / Npgsql" as EF
+  }
+}
+
+database "Servidor PostgreSQL" as DB {
+  artifact "Base de datos ClubDeportivo" as Database
+}
+
+cloud "Internet" as Internet
+node "Servicio externo Brevo" as BrevoNode {
+  artifact "Brevo SMTP API" as BrevoAPI
+}
+cloud "Buzón del socio (Gmail u otro)" as Mailbox
+
+Browser --> App : HTTPS
+App --> DB : SQL / Npgsql
+App --> BrevoAPI : HTTPS REST\nAPI transaccional
+BrevoAPI --> Mailbox : Entrega de correo
+@enduml

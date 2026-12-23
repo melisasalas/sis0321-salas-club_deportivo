@@ -1,0 +1,67 @@
+@startuml
+skinparam packageStyle rectangle
+
+package "ClubDeportivo.Web" {
+  package "Controllers" {
+    class SociosController
+    class CuotasController
+    class PagosController
+    class PanelMoraController
+    class ResumenController
+    class NotificacionesController
+    class MiEspacioController
+    class AccountController
+  }
+
+  package "Models" {
+    package "Entities" {
+      class Socio
+      class Cuota
+      class Pago
+      class NotificacionMora
+    }
+    package "ReadModels" {
+      class SaldoSocioView
+      class AlertaMoraView
+    }
+    package "ViewModels" {
+      class MiEspacioViewModel
+      class NotificacionesMoraViewModel
+    }
+  }
+
+  package "Data" {
+    class ApplicationDbContext
+    class IdentitySeeder
+  }
+
+  package "Services" {
+    interface IEmailService
+    class BrevoEmailService
+  }
+
+  package "Views" {
+    package "Socios"
+    package "Cuotas"
+    package "Pagos"
+    package "MiEspacio"
+    package "Notificaciones"
+    package "Shared"
+  }
+
+  package "Constants" {
+    class Roles
+  }
+}
+
+Controllers ..> Entities
+Controllers ..> ReadModels
+Controllers ..> ViewModels
+Controllers ..> ApplicationDbContext
+Controllers ..> IEmailService
+Controllers ..> Views
+ApplicationDbContext ..> Entities
+ApplicationDbContext ..> ReadModels
+BrevoEmailService ..|> IEmailService
+Controllers ..> Roles
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam componentStyle rectangle
+
+actor "Usuario del sistema" as User
+component "Navegador web" as Browser
+component "ASP.NET Core MVC" as MVC {
+  [Controllers]
+  [Razor Views]
+  [ViewModels]
+  [ASP.NET Core Identity]
+}
+component "Capa de datos" as Data {
+  [ApplicationDbContext / EF Core]
+  [Read Models]
+}
+component "Servicio de correo" as Mail {
+  interface "IEmailService" as IEmail
+  [BrevoEmailService]
+}
+database "PostgreSQL" as PostgreSQL
+cloud "Brevo API" as Brevo
+
+User --> Browser
+Browser --> [Controllers] : HTTP/HTTPS
+[Controllers] --> [Razor Views] : Modelo de vista
+[Controllers] --> [ASP.NET Core Identity] : Autenticación / roles
+[Controllers] --> [ApplicationDbContext / EF Core]
+[ApplicationDbContext / EF Core] --> PostgreSQL
+[Read Models] --> PostgreSQL : Vistas SQL\nvw_saldos_socios\nvw_alertas_mora
+[Controllers] --> IEmail
+[BrevoEmailService] ..|> IEmail
+[BrevoEmailService] --> Brevo : HTTPS REST API
+@enduml

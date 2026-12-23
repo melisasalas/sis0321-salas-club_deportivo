@@ -1,0 +1,63 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+actor "Administrador" as Admin
+actor "Secretaria" as Secretaria
+actor "Socio" as Socio
+
+rectangle "Sistema Club Deportivo - Gestión de cuotas en mora" {
+  usecase "Iniciar sesión" as UC_Login
+  usecase "Cerrar sesión" as UC_Logout
+  usecase "Gestionar secretarias" as UC_Secretarias
+  usecase "Registrar y gestionar socios" as UC_Socios
+  usecase "Invitar socio y activar cuenta" as UC_Invitar
+  usecase "Emitir cuotas" as UC_Cuotas
+  usecase "Registrar pago" as UC_Pago
+  usecase "Consultar saldo derivado" as UC_Saldo
+  usecase "Configurar tolerancia" as UC_Tolerancia
+  usecase "Consultar socios en mora" as UC_Mora
+  usecase "Consultar panel y resumen de alertas" as UC_Resumen
+  usecase "Enviar notificaciones de mora por correo" as UC_Notificar
+  usecase "Consultar mis cuotas" as UC_MisCuotas
+  usecase "Consultar mis pagos" as UC_MisPagos
+  usecase "Consultar mi situación" as UC_MiSituacion
+  usecase "Recuperar contraseña" as UC_Recuperar
+}
+
+Admin --> UC_Login
+Admin --> UC_Logout
+Admin --> UC_Secretarias
+Admin --> UC_Socios
+Admin --> UC_Cuotas
+Admin --> UC_Pago
+Admin --> UC_Saldo
+Admin --> UC_Tolerancia
+Admin --> UC_Mora
+Admin --> UC_Resumen
+Admin --> UC_Notificar
+
+Secretaria --> UC_Login
+Secretaria --> UC_Logout
+Secretaria --> UC_Socios
+Secretaria --> UC_Invitar
+Secretaria --> UC_Cuotas
+Secretaria --> UC_Pago
+Secretaria --> UC_Saldo
+Secretaria --> UC_Tolerancia
+Secretaria --> UC_Mora
+Secretaria --> UC_Resumen
+Secretaria --> UC_Notificar
+
+Socio --> UC_Login
+Socio --> UC_Logout
+Socio --> UC_MisCuotas
+Socio --> UC_MisPagos
+Socio --> UC_MiSituacion
+Socio --> UC_Recuperar
+
+UC_Invitar ..> UC_Socios : <<extend>>
+UC_Notificar ..> UC_Mora : <<include>>
+UC_MisCuotas ..> UC_Login : <<include>>
+UC_MisPagos ..> UC_Login : <<include>>
+UC_MiSituacion ..> UC_Login : <<include>>
+@enduml

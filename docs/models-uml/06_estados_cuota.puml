@@ -1,0 +1,21 @@
+@startuml
+[*] --> Emitida
+Emitida --> Pendiente : Cuota registrada
+Pendiente --> Vencida : Fecha de vencimiento superada\nsin pago registrado
+Pendiente --> Pagada : Pago registrado
+Vencida --> Pagada : Pago registrado
+Pagada --> [*]
+
+note right of Pendiente
+Una cuota pendiente aún no
+superó su fecha de vencimiento.
+end note
+note right of Vencida
+El estado vencido se deriva
+de la fecha y la ausencia de pago.
+end note
+note bottom of Pagada
+No se permite registrar
+un segundo pago para la cuota.
+end note
+@enduml
