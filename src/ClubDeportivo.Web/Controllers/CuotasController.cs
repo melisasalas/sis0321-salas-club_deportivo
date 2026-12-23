@@ -13,11 +13,15 @@ namespace ClubDeportivo.Web.Controllers;
 public class CuotasController : Controller
 {
     private readonly ApplicationDbContext _context;
+private readonly ILogger<CuotasController> _logger;
 
-    public CuotasController(ApplicationDbContext context)
-    {
-        _context = context;
-    }
+public CuotasController(
+    ApplicationDbContext context,
+    ILogger<CuotasController> logger)
+{
+    _context = context;
+    _logger = logger;
+}
 
     // GET: /Cuotas
     public async Task<IActionResult> Index()
@@ -102,7 +106,9 @@ public class CuotasController : Controller
             SocioId = modelo.SocioId,
             Periodo = periodo,
             FechaEmision = DateTime.UtcNow,
-            FechaVencimiento = modelo.FechaVencimiento.Date,
+            FechaVencimiento = DateTime.SpecifyKind(
+    modelo.FechaVencimiento.Date,
+    DateTimeKind.Utc),
             Monto = modelo.Monto
         };
 
@@ -112,15 +118,21 @@ public class CuotasController : Controller
         {
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateException)
-        {
-            ModelState.AddModelError(
-                string.Empty,
-                "No se pudo emitir la cuota. Comprueba que no exista otra cuota para ese socio y período.");
+        catch (DbUpdateException ex)
+{
+    _logger.LogError(
+        ex,
+        "Error al emitir cuota. SocioId: {SocioId}, Periodo: {Periodo}",
+        modelo.SocioId,
+        periodo);
 
-            await CargarSociosActivosAsync();
-            return View(modelo);
-        }
+    ModelState.AddModelError(
+        string.Empty,
+        "No se pudo emitir la cuota. Revisa la consola de ejecución para identificar el motivo.");
+
+    await CargarSociosActivosAsync();
+    return View(modelo);
+}
 
         TempData["MensajeExito"] =
             $"La cuota de {socio.Nombre} {socio.Apellido} correspondiente a {periodo} fue emitida correctamente.";
