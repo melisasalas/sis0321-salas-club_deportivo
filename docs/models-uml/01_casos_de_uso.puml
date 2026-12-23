@@ -1,29 +1,89 @@
-@startuml CasosDeUso
-left to right direction
-skinparam packageStyle rectangle
-actor "Administrador" as Admin
-actor "Secretaria" as Secretaria
-actor "Socio" as Socio
 
-rectangle "Sistema Club Deportivo - Gestión de cuotas en mora" {
+@startuml CasosDeUso
+
+' ==========================================
+' CLUB DEPORTIVO - ESTILO ROSA KAWAII
+' ==========================================
+
+left to right direction
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam roundcorner 22
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 35
+skinparam padding 12
+
+' Tipografía
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #80546B
+
+' Actores
+skinparam actor {
+    BackgroundColor #FCE4EC
+    BorderColor #D98BAF
+    FontColor #80546B
+    FontStyle bold
+}
+
+' Límite del sistema
+skinparam rectangle {
+    BackgroundColor #FFF0F6
+    BorderColor #E8A0BF
+    FontColor #A65D7A
+    FontStyle bold
+}
+
+' Casos de uso
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #E8A0BF
+    FontColor #80546B
+    FontStyle bold
+    ArrowColor #C58BBF
+}
+
+' Relaciones
+skinparam ArrowColor #C58BBF
+skinparam ArrowThickness 1.5
+
+' Estilos personalizados para actores
+skinparam actorBackgroundColor #FCE4EC
+skinparam actorBorderColor #D98BAF
+
+actor "Administrador" as Admin #FCE4EC
+actor "Secretaria" as Secretaria #EDE3FA
+actor "Socio" as Socio #E1F4EC
+
+rectangle "Sistema Club Deportivo\nGestión de cuotas en mora" {
+
   usecase "Iniciar sesión" as UC_Login
   usecase "Cerrar sesión" as UC_Logout
+
   usecase "Gestionar secretarias" as UC_Secretarias
   usecase "Registrar y gestionar socios" as UC_Socios
   usecase "Invitar socio y activar cuenta" as UC_Invitar
+
   usecase "Emitir cuotas" as UC_Cuotas
   usecase "Registrar pago" as UC_Pago
   usecase "Consultar saldo derivado" as UC_Saldo
   usecase "Configurar tolerancia" as UC_Tolerancia
+
   usecase "Consultar socios en mora" as UC_Mora
   usecase "Consultar panel y resumen de alertas" as UC_Resumen
   usecase "Enviar notificaciones de mora por correo" as UC_Notificar
+
   usecase "Consultar mis cuotas" as UC_MisCuotas
   usecase "Consultar mis pagos" as UC_MisPagos
   usecase "Consultar mi situación" as UC_MiSituacion
+
   usecase "Recuperar contraseña" as UC_Recuperar
 }
 
+' Administrador
 Admin --> UC_Login
 Admin --> UC_Logout
 Admin --> UC_Secretarias
@@ -36,6 +96,7 @@ Admin --> UC_Mora
 Admin --> UC_Resumen
 Admin --> UC_Notificar
 
+' Secretaria
 Secretaria --> UC_Login
 Secretaria --> UC_Logout
 Secretaria --> UC_Socios
@@ -48,6 +109,7 @@ Secretaria --> UC_Mora
 Secretaria --> UC_Resumen
 Secretaria --> UC_Notificar
 
+' Socio
 Socio --> UC_Login
 Socio --> UC_Logout
 Socio --> UC_MisCuotas
@@ -55,9 +117,11 @@ Socio --> UC_MisPagos
 Socio --> UC_MiSituacion
 Socio --> UC_Recuperar
 
+' Relaciones entre casos de uso
 UC_Invitar ..> UC_Socios : <<extend>>
 UC_Notificar ..> UC_Mora : <<include>>
 UC_MisCuotas ..> UC_Login : <<include>>
 UC_MisPagos ..> UC_Login : <<include>>
 UC_MiSituacion ..> UC_Login : <<include>>
+
 @enduml

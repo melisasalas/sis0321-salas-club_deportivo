@@ -1,67 +1,149 @@
+
 @startuml Paquetes
+
+' =====================================
+' CONFIGURACION GENERAL
+' =====================================
+
+allowmixing
+
+top to bottom direction
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 20
+skinparam ranksep 25
+skinparam padding 8
 
-package "ClubDeportivo.Web" {
-  package "Controllers" {
-    class SociosController
-    class CuotasController
-    class PagosController
-    class PanelMoraController
-    class ResumenController
-    class NotificacionesController
-    class MiEspacioController
-    class AccountController
-  }
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #80546B
 
-  package "Models" {
-    package "Entities" {
-      class Socio
-      class Cuota
-      class Pago
-      class NotificacionMora
-    }
-    package "ReadModels" {
-      class SaldoSocioView
-      class AlertaMoraView
-    }
-    package "ViewModels" {
-      class MiEspacioViewModel
-      class NotificacionesMoraViewModel
-    }
-  }
+skinparam ArrowColor #C58BBF
+skinparam ArrowThickness 1.3
 
-  package "Data" {
-    class ApplicationDbContext
-    class IdentitySeeder
-  }
-
-  package "Services" {
-    interface IEmailService
-    class BrevoEmailService
-  }
-
-  package "Views" {
-    package "Socios"
-    package "Cuotas"
-    package "Pagos"
-    package "MiEspacio"
-    package "Notificaciones"
-    package "Shared"
-  }
-
-  package "Constants" {
-    class Roles
-  }
+skinparam package {
+    BackgroundColor #FFF0F6
+    BorderColor #D98BAF
+    FontColor #80546B
+    FontStyle bold
 }
 
-Controllers ..> Entities
-Controllers ..> ReadModels
-Controllers ..> ViewModels
-Controllers ..> ApplicationDbContext
-Controllers ..> IEmailService
-Controllers ..> Views
-ApplicationDbContext ..> Entities
-ApplicationDbContext ..> ReadModels
+skinparam class {
+    BackgroundColor #FFFDFE
+    BorderColor #E8A0BF
+    FontColor #80546B
+}
+
+skinparam interface {
+    BackgroundColor #F0E9FC
+    BorderColor #B69AD9
+    FontColor #80649F
+}
+
+' =====================================
+' ESTRUCTURA PRINCIPAL DEL PROYECTO
+' =====================================
+
+package "ClubDeportivo.Web" as Web {
+
+    ' ---------------------------------
+    ' CONTROLADORES
+    ' ---------------------------------
+
+    package "Controllers" as Controllers {
+        class SociosController
+        class CuotasController
+        class PagosController
+        class PanelMoraController
+        class ResumenController
+        class NotificacionesController
+        class MiEspacioController
+        class AccountController
+    }
+
+    ' ---------------------------------
+    ' MODELOS
+    ' ---------------------------------
+
+    package "Models" as Models {
+
+        package "Entities" as Entities {
+            class Socio
+            class Cuota
+            class Pago
+            class NotificacionMora
+        }
+
+        package "ReadModels" as ReadModels {
+            class SaldoSocioView
+            class AlertaMoraView
+        }
+
+        package "ViewModels" as ViewModels {
+            class MiEspacioViewModel
+            class NotificacionesMoraViewModel
+        }
+    }
+
+    ' ---------------------------------
+    ' ACCESO A DATOS
+    ' ---------------------------------
+
+    package "Data" as Data {
+        class ApplicationDbContext
+        class IdentitySeeder
+    }
+
+    ' ---------------------------------
+    ' SERVICIOS
+    ' ---------------------------------
+
+    package "Services" as Services {
+        interface IEmailService
+        class BrevoEmailService
+    }
+
+    ' ---------------------------------
+    ' VISTAS
+    ' ---------------------------------
+
+    package "Views" as Views {
+        package "Socios"
+        package "Cuotas"
+        package "Pagos"
+        package "MiEspacio"
+        package "Notificaciones"
+        package "Shared"
+    }
+
+    ' ---------------------------------
+    ' CONSTANTES
+    ' ---------------------------------
+
+    package "Constants" as Constants {
+        class Roles
+    }
+}
+
+' =====================================
+' DEPENDENCIAS ENTRE PAQUETES
+' =====================================
+
+Controllers ..> Models : utiliza
+Controllers ..> Data : consulta
+Controllers ..> Services : utiliza
+Controllers ..> Views : presenta
+Controllers ..> Constants : consulta
+
+Data ..> Models : persiste y consulta
+
+' =====================================
+' IMPLEMENTACION DE INTERFAZ
+' =====================================
+
 BrevoEmailService ..|> IEmailService
-Controllers ..> Roles
+
 @enduml

@@ -1,0 +1,58 @@
+
+@startuml SecuenciaRegistrarPago
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
+skinparam roundcorner 18
+skinparam sequence {
+    ArrowColor #C58BBF
+    ActorBorderColor #D98BAF
+    ActorBackgroundColor #FCE4EC
+    ParticipantBorderColor #D98BAF
+    ParticipantBackgroundColor #FFF0F6
+    ParticipantFontColor #80546B
+    LifeLineBorderColor #D9A5BF
+    LifeLineBackgroundColor #FFF7FA
+    GroupBorderColor #D98BAF
+    GroupBackgroundColor #FFF0F6
+    GroupHeaderBackgroundColor #FCE4EC
+    GroupHeaderFontColor #80546B
+    BoxBorderColor #E8A0BF
+    BoxBackgroundColor #FFF7FA
+}
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #80546B
+skinparam responseMessageBelowArrow true
+
+actor Secretaria #FCE4EC
+boundary "Vista Registrar pago" as Vista #FFF0F6
+control "PagosController" as Controller #FCE4EC
+entity "ApplicationDbContext" as Db #EAF8F0
+database "PostgreSQL" as DB #F0E9FC
+
+Secretaria -> Vista : Selecciona cuota y completa datos
+Vista -> Controller : POST Create(modelo)
+Controller -> Controller : Validar fecha y datos
+Controller -> Db : Buscar cuota por Id
+Db -> DB : SELECT Cuota + Pago
+DB --> Db : Cuota y estado de pago
+Db --> Controller : Resultado
+
+alt Cuota inexistente o ya pagada
+  Controller --> Vista : Mostrar error
+
+else Datos válidos y cuota pendiente
+
+  Controller -> Controller : Crear Pago con monto de cuota
+  Controller -> Db : Add(Pago) y SaveChangesAsync()
+  Db -> DB : INSERT Pago
+  DB --> Db : Confirmación (índice único CuotaId)
+  Db --> Controller : Guardado
+  Controller --> Vista : Redirigir a historial
+  Vista --> Secretaria : Mostrar pago registrado
+
+end
+
+@enduml

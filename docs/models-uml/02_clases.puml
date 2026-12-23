@@ -1,14 +1,53 @@
-@startuml DiagramaClases
-skinparam classAttributeIconSize 0
 
-class ApplicationUser {
+@startuml DiagramaClases
+
+top to bottom direction
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundcorner 18
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam padding 10
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #80546B
+
+skinparam ArrowColor #C58BBF
+skinparam ArrowThickness 1.4
+
+skinparam class {
+    BackgroundColor #FFF0F6
+    BorderColor #D98BAF
+    FontColor #80546B
+    AttributeFontColor #80546B
+    FontStyle bold
+}
+
+skinparam interface {
+    BackgroundColor #F0E9FC
+    BorderColor #B69AD9
+    FontColor #80649F
+}
+
+skinparam note {
+    BackgroundColor #FFFDFE
+    BorderColor #E8A0BF
+    FontColor #80546B
+}
+
+class ApplicationUser #FCE4EC {
   +string Id
   +int? SocioId
   +Socio? Socio
 }
-class IdentityUser
 
-class Socio {
+class IdentityUser #F0E9FC
+
+class Socio #EAF8F0 {
   +int Id
   +string Nombre
   +string Apellido
@@ -20,7 +59,7 @@ class Socio {
   +DateTime FechaRegistro
 }
 
-class Cuota {
+class Cuota #FFF0F6 {
   +int Id
   +int SocioId
   +string Periodo
@@ -30,7 +69,7 @@ class Cuota {
   +Pago? Pago
 }
 
-class Pago {
+class Pago #FCE4EC {
   +int Id
   +int CuotaId
   +DateTime FechaPago
@@ -38,7 +77,7 @@ class Pago {
   +string MetodoPago
 }
 
-class NotificacionMora {
+class NotificacionMora #FCE4EC {
   +int Id
   +int SocioId
   +DateTime FechaCorte
@@ -51,12 +90,13 @@ class NotificacionMora {
   +string? DetalleError
 }
 
-class SaldoSocioView <<read model>> {
+class SaldoSocioView <<read model>> #EAF8F0 {
   +int SocioId
   +int CuotasVencidasImpagas
   +DateTime FechaCorte
 }
-class AlertaMoraView <<read model>> {
+
+class AlertaMoraView <<read model>> #F0E9FC {
   +int SocioId
   +string Nombre
   +string Apellido
@@ -67,22 +107,27 @@ class AlertaMoraView <<read model>> {
   +DateTime FechaCorte
 }
 
-interface IEmailService {
+interface IEmailService #F0E9FC {
   +EnviarAsync(destinatario, asunto, contenidoHtml, cancellationToken)
 }
-class BrevoEmailService {
+
+class BrevoEmailService #FFF0F6 {
   -HttpClient _httpClient
   -IConfiguration _configuration
   +EnviarAsync(...)
 }
-class ApplicationDbContext
+
+class ApplicationDbContext #FCE4EC
 
 IdentityUser <|-- ApplicationUser
+
 Socio "1" -- "0..*" Cuota : registra
 Cuota "1" -- "0..1" Pago : tiene
 Socio "1" -- "0..1" ApplicationUser : cuenta asociada
 Socio "1" -- "0..*" NotificacionMora : recibe
+
 IEmailService <|.. BrevoEmailService
+
 ApplicationDbContext ..> Socio
 ApplicationDbContext ..> Cuota
 ApplicationDbContext ..> Pago
@@ -91,16 +136,19 @@ ApplicationDbContext ..> SaldoSocioView
 ApplicationDbContext ..> AlertaMoraView
 
 note right of Cuota
-Restricción única:
-(SocioId, Periodo)
+  Restricción única:
+  (SocioId, Periodo)
 end note
+
 note right of Pago
-CuotaId es único.
-Una cuota no puede
-tener dos pagos.
+  CuotaId es único.
+  Una cuota no puede
+  tener dos pagos.
 end note
+
 note bottom of SaldoSocioView
-Saldo calculado desde Cuota y Pago;
-no se almacena manualmente.
+  Saldo calculado desde Cuota y Pago;
+  no se almacena manualmente.
 end note
+
 @enduml

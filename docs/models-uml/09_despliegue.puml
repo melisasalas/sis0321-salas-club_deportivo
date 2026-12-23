@@ -1,29 +1,90 @@
+
 @startuml Despliegue
-node "Equipo cliente" {
-  artifact "Navegador web" as Browser
+
+left to right direction
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
+skinparam roundcorner 20
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam padding 12
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #80546B
+
+skinparam ArrowColor #C58BBF
+skinparam ArrowThickness 1.5
+
+skinparam node {
+    BackgroundColor #FFF0F6
+    BorderColor #D98BAF
+    FontColor #80546B
+    FontStyle bold
 }
 
-node "Equipo servidor / desarrollo" {
-  node "ASP.NET Core" as AppNode {
-    artifact "ClubDeportivo.Web.dll" as App
-    component "MVC + Razor" as MVC
-    component "ASP.NET Core Identity" as Identity
-    component "EF Core / Npgsql" as EF
+skinparam artifact {
+    BackgroundColor #FFFDFE
+    BorderColor #E8A0BF
+    FontColor #80546B
+}
+
+skinparam component {
+    BackgroundColor #FCE4EC
+    BorderColor #D98BAF
+    FontColor #80546B
+}
+
+skinparam database {
+    BackgroundColor #EAF8F0
+    BorderColor #91C9A6
+    FontColor #547D64
+}
+
+skinparam cloud {
+    BackgroundColor #F0E9FC
+    BorderColor #B69AD9
+    FontColor #80649F
+}
+
+node "Equipo cliente" #FFF0F6 {
+  artifact "Navegador web" as Browser #FCE4EC
+}
+
+node "Equipo servidor / desarrollo" #FFF7FA {
+
+  node "ASP.NET Core" as AppNode #FFF0F6 {
+
+    artifact "ClubDeportivo.Web.dll" as App #FCE4EC
+
+    component "MVC + Razor" as MVC #FFF0F6
+
+    component "ASP.NET Core Identity" as Identity #F0E9FC
+
+    component "EF Core / Npgsql" as EF #EAF8F0
   }
 }
 
-database "Servidor PostgreSQL" as DB {
+database "Servidor PostgreSQL" as DB #EAF8F0 {
   artifact "Base de datos ClubDeportivo" as Database
 }
 
-cloud "Internet" as Internet
-node "Servicio externo Brevo" as BrevoNode {
-  artifact "Brevo SMTP API" as BrevoAPI
+cloud "Internet" as Internet #F0E9FC
+
+node "Servicio externo Brevo" as BrevoNode #F0E9FC {
+  artifact "Brevo SMTP API" as BrevoAPI #FFFDFE
 }
-cloud "Buzón del socio (Gmail u otro)" as Mailbox
+
+cloud "Buzón del socio (Gmail u otro)" as Mailbox #FCE4EC
 
 Browser --> App : HTTPS
+
 App --> DB : SQL / Npgsql
+
 App --> BrevoAPI : HTTPS REST\nAPI transaccional
+
 BrevoAPI --> Mailbox : Entrega de correo
+
 @enduml

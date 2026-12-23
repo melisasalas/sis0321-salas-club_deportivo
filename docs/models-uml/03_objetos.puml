@@ -1,0 +1,99 @@
+
+@startuml ObjetosDataset
+
+left to right direction
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
+skinparam roundcorner 18
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam padding 12
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #80546B
+
+skinparam ArrowColor #C58BBF
+skinparam ArrowThickness 1.5
+
+skinparam object {
+    BackgroundColor #FFF0F6
+    BorderColor #D98BAF
+    FontColor #80546B
+    AttributeFontColor #80546B
+}
+
+skinparam note {
+    BackgroundColor #FFFDFE
+    BorderColor #E8A0BF
+    FontColor #80546B
+}
+
+object "socioA : Socio" as A #FCE4EC {
+  Id = 1
+  Nombre = "Socio"
+  Apellido = "A"
+  CuotasTolerancia = 1
+}
+
+object "socioB : Socio" as B #EAF8F0 {
+  Id = 2
+  Nombre = "Socio"
+  Apellido = "B"
+  CuotasTolerancia = 1
+}
+
+object "socioC : Socio" as C #F0E9FC {
+  Id = 3
+  Nombre = "Socio"
+  Apellido = "C"
+  CuotasTolerancia = null
+}
+
+object "saldoA : SaldoSocioView" as SA #FFF0F6 {
+  cuotas_vencidas_impagas = 3
+  fecha_corte = 2026-12-21
+}
+
+object "saldoB : SaldoSocioView" as SB #EAF8F0 {
+  cuotas_vencidas_impagas = 1
+  fecha_corte = 2026-12-21
+}
+
+object "saldoC : SaldoSocioView" as SC #F0E9FC {
+  cuotas_vencidas_impagas = 4
+  fecha_corte = 2026-12-21
+}
+
+object "alertaA : AlertaMoraView" as AA #FCE4EC {
+  cuotas_vencidas_impagas = 3
+  cuotas_tolerancia = 1
+  brecha = 2
+}
+
+A -- SA
+B -- SB
+C -- SC
+
+A -- AA : genera alerta
+
+note right of AA
+  3 > 1
+  Brecha = 3 - 1 = 2
+  Genera alerta.
+end note
+
+note bottom of SB
+  1 = 1
+  No genera alerta:
+  la comparación es estricta.
+end note
+
+note bottom of SC
+  Tolerancia NULL:
+  no genera alerta.
+end note
+
+@enduml

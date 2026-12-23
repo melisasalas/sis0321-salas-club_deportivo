@@ -1,33 +1,93 @@
+
 @startuml Componentes
+
+left to right direction
+
+skinparam backgroundColor #FFF9FC
+skinparam shadowing false
 skinparam componentStyle rectangle
+skinparam roundcorner 18
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam padding 10
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #80546B
+
+skinparam ArrowColor #C58BBF
+skinparam ArrowThickness 1.4
+
+skinparam component {
+    BackgroundColor #FFF0F6
+    BorderColor #D98BAF
+    FontColor #80546B
+    FontStyle bold
+}
+
+skinparam interface {
+    BackgroundColor #F0E9FC
+    BorderColor #B69AD9
+    FontColor #80649F
+}
+
+skinparam database {
+    BackgroundColor #EAF8F0
+    BorderColor #91C9A6
+    FontColor #547D64
+}
+
+skinparam cloud {
+    BackgroundColor #F0E9FC
+    BorderColor #B69AD9
+    FontColor #80649F
+}
+
+skinparam actor {
+    BackgroundColor #FCE4EC
+    BorderColor #D98BAF
+    FontColor #80546B
+}
 
 actor "Usuario del sistema" as User
-component "Navegador web" as Browser
-component "ASP.NET Core MVC" as MVC {
-  [Controllers]
-  [Razor Views]
-  [ViewModels]
-  [ASP.NET Core Identity]
+
+component "Navegador web" as Browser #FCE4EC
+
+component "ASP.NET Core MVC" as MVC #FFF0F6 {
+  [Controllers] #FCE4EC
+  [Razor Views] #FFF7FA
+  [ViewModels] #F0E9FC
+  [ASP.NET Core Identity] #EAF8F0
 }
-component "Capa de datos" as Data {
-  [ApplicationDbContext / EF Core]
-  [Read Models]
+
+component "Capa de datos" as Data #FFF0F6 {
+  [ApplicationDbContext / EF Core] #FCE4EC
+  [Read Models] #EAF8F0
 }
-component "Servicio de correo" as Mail {
+
+component "Servicio de correo" as Mail #F0E9FC {
   interface "IEmailService" as IEmail
-  [BrevoEmailService]
+  [BrevoEmailService] #FFF0F6
 }
+
 database "PostgreSQL" as PostgreSQL
+
 cloud "Brevo API" as Brevo
 
 User --> Browser
 Browser --> [Controllers] : HTTP/HTTPS
+
 [Controllers] --> [Razor Views] : Modelo de vista
 [Controllers] --> [ASP.NET Core Identity] : Autenticación / roles
 [Controllers] --> [ApplicationDbContext / EF Core]
+
 [ApplicationDbContext / EF Core] --> PostgreSQL
+
 [Read Models] --> PostgreSQL : Vistas SQL\nvw_saldos_socios\nvw_alertas_mora
+
 [Controllers] --> IEmail
 [BrevoEmailService] ..|> IEmail
 [BrevoEmailService] --> Brevo : HTTPS REST API
+
 @enduml
