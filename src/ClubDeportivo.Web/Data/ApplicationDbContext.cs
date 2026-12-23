@@ -1,4 +1,5 @@
-﻿using ClubDeportivo.Web.Models;
+﻿
+using ClubDeportivo.Web.Models;
 using ClubDeportivo.Web.Models.Entities;
 using ClubDeportivo.Web.Models.ReadModels;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -17,6 +18,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Socio> Socios => Set<Socio>();
     public DbSet<Cuota> Cuotas => Set<Cuota>();
     public DbSet<Pago> Pagos => Set<Pago>();
+
+    public DbSet<NotificacionMora> NotificacionesMora =>
+        Set<NotificacionMora>();
 
     public DbSet<SaldoSocioView> SaldosSocios =>
         Set<SaldoSocioView>();
@@ -70,5 +74,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<AlertaMoraView>()
             .HasNoKey()
             .ToView("vw_alertas_mora");
+
+        builder.Entity<NotificacionMora>()
+            .HasOne(n => n.Socio)
+            .WithMany()
+            .HasForeignKey(n => n.SocioId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<NotificacionMora>()
+            .HasIndex(n => new { n.SocioId, n.FechaCorte, n.Estado });
     }
 }

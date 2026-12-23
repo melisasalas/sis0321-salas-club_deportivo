@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
@@ -101,15 +102,23 @@
                             <span class="menu-icon">▦</span>
                             <span>Resumen de mora</span>
                         </a>
+
+                        <!-- NOTIFICACIONES DE MORA -->
+                        <a class="sidebar-link"
+                           asp-controller="Notificaciones"
+                           asp-action="Index">
+                            <span class="menu-icon">✉</span>
+                            <span>Notificaciones de mora</span>
+                        </a>
                     }
 
                     @if (User.IsInRole("Socio"))
                     {
                         <div class="menu-label">Mi espacio</div>
 
-                        <a class="sidebar-link" href="javascript:void(0)">
+                        <a class="sidebar-link" asp-controller="MiEspacio" asp-action="Index">
                             <span class="menu-icon">▤</span>
-                            <span>Mis cuotas (próximamente)</span>
+                            <span>Mi espacio</span>
                         </a>
                     }
                 }

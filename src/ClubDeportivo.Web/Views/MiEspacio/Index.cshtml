@@ -1,0 +1,248 @@
+
+@model ClubDeportivo.Web.Models.ViewModels.MiEspacioViewModel
+
+@{
+    ViewData["Title"] = "Mi espacio";
+}
+
+<div class="container-fluid py-3">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Mi espacio</h2>
+        <p class="text-secondary mb-0">
+            Bienvenido/a, @Model.NombreCompleto.
+            Aquí puedes consultar tus cuotas y pagos.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Mi información</h5>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <small class="text-secondary">Nombre completo</small>
+                    <div class="fw-semibold">@Model.NombreCompleto</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-secondary">Documento</small>
+                    <div class="fw-semibold">@Model.Documento</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-secondary">Correo</small>
+                    <div class="fw-semibold">@(Model.Correo ?? "No registrado")</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-secondary">Teléfono</small>
+                    <div class="fw-semibold">@(Model.Telefono ?? "No registrado")</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-secondary">Cuotas de tolerancia</small>
+                    <div class="fw-semibold">
+                        @(Model.CuotasTolerancia?.ToString() ?? "Sin límite configurado")
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-secondary">Fecha de consulta</small>
+                    <div class="fw-semibold">@Model.FechaCorte.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Total de cuotas</div>
+                    <div class="fs-2 fw-bold">@Model.TotalCuotas</div>
+                    <div class="small text-secondary">Cuotas registradas</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Cuotas pagadas</div>
+                    <div class="fs-2 fw-bold text-success">@Model.CuotasPagadas</div>
+                    <div class="small text-secondary">
+                        Bs @Model.TotalPagado.ToString("N2")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Cuotas vencidas impagas</div>
+                    <div class="fs-2 fw-bold text-danger">
+                        @Model.CuotasVencidasImpagas
+                    </div>
+                    <div class="small text-secondary">Requieren atención</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Monto pendiente</div>
+                    <div class="fs-2 fw-bold">
+                        Bs @Model.TotalPendiente.ToString("N2")
+                    </div>
+                    <div class="small text-secondary">
+                        Incluye todas las cuotas sin pagar
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Mi situación</h5>
+
+            @if (!Model.CuotasTolerancia.HasValue)
+            {
+                <div class="alert alert-secondary mb-0">
+                    No tienes un límite de tolerancia configurado.
+                    Consulta con la administración del club.
+                </div>
+            }
+            else if (Model.EstaEnMora)
+            {
+                <div class="alert alert-danger mb-0">
+                    <h6 class="fw-bold">Tienes cuotas que superan tu tolerancia.</h6>
+                    <p class="mb-1">
+                        Cuotas vencidas impagas:
+                        <strong>@Model.CuotasVencidasImpagas</strong>
+                    </p>
+                    <p class="mb-1">
+                        Tolerancia permitida:
+                        <strong>@Model.CuotasTolerancia</strong>
+                    </p>
+                    <p class="mb-0">
+                        Brecha:
+                        <strong>@Model.Brecha</strong>
+                    </p>
+                    Te recomendamos comunicarte con la administración.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success mb-0">
+                    <h6 class="fw-bold">Tu situación se encuentra dentro de la tolerancia.</h6>
+                    <p class="mb-0">
+                        Tienes @Model.CuotasVencidasImpagas cuota(s) vencida(s) impaga(s)
+                        y tu tolerancia es de @Model.CuotasTolerancia.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Mis cuotas</h5>
+
+            @if (!Model.Cuotas.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Todavía no tienes cuotas registradas.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Período</th>
+                                <th>Vencimiento</th>
+                                <th>Importe</th>
+                                <th>Estado</th>
+                                <th>Fecha de pago</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cuota in Model.Cuotas)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@cuota.Periodo</td>
+                                    <td>@cuota.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                                    <td>Bs @cuota.Monto.ToString("N2")</td>
+                                    <td>
+                                        @if (cuota.Estado == "Pagada")
+                                        {
+                                            <span class="badge bg-success">Pagada</span>
+                                        }
+                                        else if (cuota.Estado == "Vencida")
+                                        {
+                                            <span class="badge bg-danger">Vencida</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pendiente</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @(cuota.FechaPago?.ToString("dd/MM/yyyy") ?? "—")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Mis pagos</h5>
+
+            @if (!Model.Pagos.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Todavía no tienes pagos registrados.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Período</th>
+                                <th>Fecha de pago</th>
+                                <th>Importe pagado</th>
+                                <th>Método de pago</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pago in Model.Pagos)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@pago.Periodo</td>
+                                    <td>@pago.FechaPago.ToString("dd/MM/yyyy")</td>
+                                    <td>Bs @pago.MontoPagado.ToString("N2")</td>
+                                    <td>@pago.MetodoPago</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>

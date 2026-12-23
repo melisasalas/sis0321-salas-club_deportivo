@@ -1,5 +1,4 @@
 
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using ClubDeportivo.Web.Constants;
@@ -146,19 +145,22 @@ public class SociosController : Controller
         }
 
         var correo = socio.Correo.Trim();
+
         var usuario = await _userManager.FindByEmailAsync(correo);
+        var usuarioCreadoAhora = false;
 
-        if (usuario is not null)
+        // Comprobar si el correo ya pertenece a otra cuenta.
+        if (usuario is not null && usuario.SocioId != socio.Id)
         {
-            if (usuario.SocioId != socio.Id)
-            {
-                TempData["MensajeError"] =
-                    "Ese correo ya está asociado a otra cuenta del sistema.";
+            TempData["MensajeError"] =
+                "Ese correo ya está asociado a otra cuenta del sistema.";
 
-                return RedirectToAction(nameof(Index));
-            }
+            return RedirectToAction(nameof(Index));
         }
-        else
+
+        // Crear una cuenta sin contraseña inicial.
+        // El socio establecerá su propia contraseña desde la invitación.
+        if (usuario is null)
         {
             usuario = new ApplicationUser
             {
@@ -168,26 +170,39 @@ public class SociosController : Controller
                 SocioId = socio.Id
             };
 
-            var resultadoCreacion = await _userManager.CreateAsync(
-                usuario,
-                GenerarContrasenaTemporal());
+            var resultadoCreacion = await _userManager.CreateAsync(usuario);
 
             if (!resultadoCreacion.Succeeded)
             {
                 TempData["MensajeError"] =
                     "No se pudo crear la cuenta: " +
-                    string.Join(" ", resultadoCreacion.Errors.Select(e => e.Description));
+                    string.Join(
+                        " ",
+                        resultadoCreacion.Errors.Select(e => e.Description));
 
                 return RedirectToAction(nameof(Index));
             }
 
+            usuarioCreadoAhora = true;
+        }
+
+        // Comprobar y asignar el rol Socio.
+        var tieneRolSocio = await _userManager.IsInRoleAsync(
+            usuario,
+            Roles.Socio);
+
+        if (!tieneRolSocio)
+        {
             var resultadoRol = await _userManager.AddToRoleAsync(
                 usuario,
                 Roles.Socio);
 
             if (!resultadoRol.Succeeded)
             {
-                await _userManager.DeleteAsync(usuario);
+                if (usuarioCreadoAhora)
+                {
+                    await _userManager.DeleteAsync(usuario);
+                }
 
                 TempData["MensajeError"] =
                     "No se pudo asignar el rol Socio. Verifica que el rol exista.";
@@ -196,6 +211,7 @@ public class SociosController : Controller
             }
         }
 
+        // Si el correo ya está confirmado, no es necesario reenviar invitación.
         if (usuario.EmailConfirmed)
         {
             TempData["MensajeError"] =
@@ -206,41 +222,67 @@ public class SociosController : Controller
 
         try
         {
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(
+            // Generar token para que el socio establezca su contraseña.
+            var token = await _userManager.GeneratePasswordResetTokenAsync(
                 usuario);
 
             var codigo = WebEncoders.Base64UrlEncode(
                 Encoding.UTF8.GetBytes(token));
 
+            // El enlace conduce al formulario de establecimiento de contraseña.
             var enlace = Url.Action(
-                "ConfirmEmail",
+                "ResetPassword",
                 "Account",
-                new { userId = usuario.Id, code = codigo },
+                new
+                {
+                    email = usuario.Email,
+                    code = codigo
+                },
                 Request.Scheme);
 
             if (enlace is null)
             {
                 throw new InvalidOperationException(
-                    "No se pudo generar el enlace de confirmación.");
+                    "No se pudo generar el enlace de invitación.");
             }
 
             var enlaceSeguro = HtmlEncoder.Default.Encode(enlace);
+            var nombreSeguro = HtmlEncoder.Default.Encode(socio.Nombre);
 
             var html = $"""
-                <div style="font-family:Arial,sans-serif;padding:24px">
+                <div style="font-family:Arial,sans-serif;padding:24px;color:#333">
                     <h2>Bienvenido al Club Deportivo</h2>
-                    <p>Hola {HtmlEncoder.Default.Encode(socio.Nombre)},</p>
-                    <p>Se ha creado tu cuenta para acceder al sistema.</p>
-                    <p>Confirma tu correo electrónico para activar tu cuenta:</p>
+
+                    <p>Hola {nombreSeguro},</p>
+
                     <p>
+                        Se ha creado una cuenta para ti en el sistema
+                        del Club Deportivo.
+                    </p>
+
+                    <p>
+                        Para activar tu cuenta, confirma tu acceso
+                        estableciendo una contraseña personal.
+                    </p>
+
+                    <p style="margin:30px 0">
                         <a href="{enlaceSeguro}"
                            style="background:#2563eb;color:white;
                            padding:12px 20px;text-decoration:none;
-                           border-radius:6px">
-                           Confirmar mi correo
+                           border-radius:6px;display:inline-block">
+                           Activar mi cuenta y crear contraseña
                         </a>
                     </p>
-                    <p>Si no esperabas esta invitación, puedes ignorar este mensaje.</p>
+
+                    <p>
+                        Una vez completado el proceso, podrás ingresar
+                        con tu correo electrónico y tu nueva contraseña.
+                    </p>
+
+                    <p>
+                        Si no esperabas esta invitación, puedes ignorar
+                        este mensaje.
+                    </p>
                 </div>
                 """;
 
@@ -250,7 +292,7 @@ public class SociosController : Controller
                 html);
 
             TempData["MensajeExito"] =
-                $"Invitación enviada a {correo}.";
+                $"Invitación enviada correctamente a {correo}.";
         }
         catch (Exception ex)
         {
@@ -265,39 +307,6 @@ public class SociosController : Controller
         }
 
         return RedirectToAction(nameof(Index));
-    }
-
-    private static string GenerarContrasenaTemporal()
-    {
-        const string mayusculas = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-        const string minusculas = "abcdefghijkmnopqrstuvwxyz";
-        const string numeros = "23456789";
-        const string especiales = "!@#$%*-_";
-
-        var todos = mayusculas + minusculas + numeros + especiales;
-
-        var caracteres = new List<char>
-        {
-            mayusculas[RandomNumberGenerator.GetInt32(mayusculas.Length)],
-            minusculas[RandomNumberGenerator.GetInt32(minusculas.Length)],
-            numeros[RandomNumberGenerator.GetInt32(numeros.Length)],
-            especiales[RandomNumberGenerator.GetInt32(especiales.Length)]
-        };
-
-        while (caracteres.Count < 24)
-        {
-            caracteres.Add(todos[
-                RandomNumberGenerator.GetInt32(todos.Length)]);
-        }
-
-        for (var i = caracteres.Count - 1; i > 0; i--)
-        {
-            var j = RandomNumberGenerator.GetInt32(i + 1);
-            (caracteres[i], caracteres[j]) =
-                (caracteres[j], caracteres[i]);
-        }
-
-        return new string(caracteres.ToArray());
     }
 
     // GET: /Socios/ConfigurarTolerancia/5

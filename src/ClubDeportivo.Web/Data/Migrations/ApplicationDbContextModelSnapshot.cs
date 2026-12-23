@@ -126,6 +126,53 @@ namespace ClubDeportivo.Web.Data.Migrations
                     b.ToTable("Cuotas");
                 });
 
+            modelBuilder.Entity("ClubDeportivo.Web.Models.Entities.NotificacionMora", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Brecha")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CuotasTolerancia")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CuotasVencidasImpagas")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Destinatario")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("DetalleError")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("FechaCorte")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FechaIntento")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId", "FechaCorte", "Estado");
+
+                    b.ToTable("NotificacionesMora");
+                });
+
             modelBuilder.Entity("ClubDeportivo.Web.Models.Entities.Pago", b =>
                 {
                     b.Property<int>("Id")
@@ -202,6 +249,82 @@ namespace ClubDeportivo.Web.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Socios");
+                });
+
+            modelBuilder.Entity("ClubDeportivo.Web.Models.ReadModels.AlertaMoraView", b =>
+                {
+                    b.Property<string>("Apellido")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("apellido");
+
+                    b.Property<int>("Brecha")
+                        .HasColumnType("integer")
+                        .HasColumnName("brecha");
+
+                    b.Property<int>("CuotasTolerancia")
+                        .HasColumnType("integer")
+                        .HasColumnName("cuotas_tolerancia");
+
+                    b.Property<int>("CuotasVencidasImpagas")
+                        .HasColumnType("integer")
+                        .HasColumnName("cuotas_vencidas_impagas");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("documento");
+
+                    b.Property<DateTime>("FechaCorte")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_corte");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer")
+                        .HasColumnName("socio_id");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_alertas_mora", (string)null);
+                });
+
+            modelBuilder.Entity("ClubDeportivo.Web.Models.ReadModels.SaldoSocioView", b =>
+                {
+                    b.Property<string>("Apellido")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("apellido");
+
+                    b.Property<int>("CuotasVencidasImpagas")
+                        .HasColumnType("integer")
+                        .HasColumnName("cuotas_vencidas_impagas");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("documento");
+
+                    b.Property<DateTime>("FechaCorte")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_corte");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer")
+                        .HasColumnName("socio_id");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_saldos_socios", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -350,6 +473,17 @@ namespace ClubDeportivo.Web.Data.Migrations
                 {
                     b.HasOne("ClubDeportivo.Web.Models.Entities.Socio", "Socio")
                         .WithMany("Cuotas")
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Socio");
+                });
+
+            modelBuilder.Entity("ClubDeportivo.Web.Models.Entities.NotificacionMora", b =>
+                {
+                    b.HasOne("ClubDeportivo.Web.Models.Entities.Socio", "Socio")
+                        .WithMany()
                         .HasForeignKey("SocioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

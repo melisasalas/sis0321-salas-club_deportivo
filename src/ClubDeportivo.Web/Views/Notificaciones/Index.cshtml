@@ -1,0 +1,168 @@
+
+@model ClubDeportivo.Web.Models.ViewModels.NotificacionesMoraViewModel
+
+@{
+    ViewData["Title"] = "Notificaciones de mora";
+}
+
+<div class="container-fluid py-3">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Notificaciones de mora</h2>
+        <p class="text-secondary">
+            Envía avisos por correo a los socios que superaron su tolerancia.
+            Fecha de corte: @Model.FechaCorte.ToString("dd/MM/yyyy").
+        </p>
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary">Socios en alerta</div>
+                    <div class="fs-2 fw-bold">@Model.TotalEnAlerta</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary">Notificaciones enviadas</div>
+                    <div class="fs-2 fw-bold text-success">@Model.TotalEnviados</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary">Intentos fallidos</div>
+                    <div class="fs-2 fw-bold text-danger">@Model.TotalFallidos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Socios que requieren notificación</h5>
+
+            @if (!Model.Socios.Any())
+            {
+                <div class="alert alert-success mb-0">
+                    No existen socios que superen su tolerancia.
+                    No es necesario enviar notificaciones.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Socio</th>
+                                <th>Documento</th>
+                                <th>Correo</th>
+                                <th>Cuotas vencidas</th>
+                                <th>Tolerancia</th>
+                                <th>Brecha</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var socio in Model.Socios)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@socio.NombreCompleto</td>
+                                    <td>@socio.Documento</td>
+                                    <td>@(socio.Correo ?? "Sin correo")</td>
+                                    <td>@socio.CuotasVencidasImpagas</td>
+                                    <td>@socio.CuotasTolerancia</td>
+                                    <td>
+                                        <span class="badge bg-danger">
+                                            @socio.Brecha
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (socio.YaEnviado)
+                                        {
+                                            <span class="badge bg-success">Enviado</span>
+                                        }
+                                        else if (socio.EstadoUltimoIntento == "Fallido")
+                                        {
+                                            <span class="badge bg-danger">Fallido</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pendiente</span>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(socio.DetalleError) &&
+                                            socio.EstadoUltimoIntento == "Fallido")
+                                        {
+                                            <div class="small text-danger mt-1">
+                                                @socio.DetalleError
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (socio.YaEnviado)
+                                        {
+                                            <span class="text-success small">
+                                                Ya notificado
+                                            </span>
+                                        }
+                                        else if (string.IsNullOrWhiteSpace(socio.Correo))
+                                        {
+                                            <span class="text-danger small">
+                                                Falta correo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Notificaciones"
+                                                  asp-action="Enviar"
+                                                  method="post"
+                                                  onsubmit="return confirm('¿Enviar el aviso de mora a este socio?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden"
+                                                       name="socioId"
+                                                       value="@socio.SocioId" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-envelope"></i>
+                                                    @(socio.EstadoUltimoIntento == "Fallido"
+                                                        ? "Reintentar"
+                                                        : "Enviar correo")
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
