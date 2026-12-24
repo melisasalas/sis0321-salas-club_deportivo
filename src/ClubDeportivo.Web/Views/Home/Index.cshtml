@@ -1,8 +1,287 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model ClubDeportivo.Web.Models.ViewModels.HomeDashboardViewModel
+
+@{
+    ViewData["Title"] = "Panel de cobranza";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="home-dashboard">
+
+    <!-- ENCABEZADO -->
+    <div class="home-heading">
+        <div>
+            <span class="home-eyebrow">CLUB DEPORTIVO · CONTROL FINANCIERO</span>
+            <h1 class="home-title">Panel de cobranza</h1>
+            <p class="home-description">
+                Identifica a los socios que requieren gestión de cobro HOY.
+            </p>
+        </div>
+
+        <div class="home-cutoff">
+            <span>FECHA DE CORTE</span>
+            <strong>
+                @(Model.FechaCorte?.ToString("dd/MM/yyyy") ?? "No disponible")
+            </strong>
+        </div>
+    </div>
+
+    <!-- PREGUNTA PRINCIPAL -->
+    <section class="decision-banner">
+        <div class="decision-icon">
+            <i class="bi bi-bell-fill"></i>
+        </div>
+
+        <div class="decision-content">
+            <span>DECISIÓN DEL DÍA</span>
+            <h2>¿A qué socios debo gestionar HOY el cobro de cuotas?</h2>
+            <p>
+                El sistema compara las cuotas vencidas impagas con la tolerancia
+                individual de cada socio y prioriza los casos según su brecha.
+            </p>
+        </div>
+
+        <a asp-controller="PanelMora"
+           asp-action="Index"
+           class="decision-button">
+            Ver panel completo
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </section>
+
+    <!-- INDICADORES -->
+    <section class="home-metrics">
+
+        <article class="home-metric">
+            <div class="metric-top">
+                <span>Socios registrados</span>
+                <div class="metric-icon purple">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+
+            <strong>@Model.TotalSocios</strong>
+
+            <small>Padrón de socios del club</small>
+        </article>
+
+        <article class="home-metric metric-danger">
+            <div class="metric-top">
+                <span>Socios en alerta</span>
+                <div class="metric-icon red">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+            </div>
+
+            <strong>@Model.TotalSociosEnAlerta</strong>
+
+            <small>Superaron su tolerancia</small>
+        </article>
+
+        <article class="home-metric">
+            <div class="metric-top">
+                <span>Brecha total</span>
+                <div class="metric-icon pink">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+            </div>
+
+            <strong>
+                @Model.BrechaTotal
+                <small class="metric-unit">cuotas</small>
+            </strong>
+
+            <small>Exceso acumulado sobre la tolerancia</small>
+        </article>
+
+        <article class="home-metric">
+            <div class="metric-top">
+                <span>Cuotas vencidas impagas</span>
+                <div class="metric-icon gold">
+                    <i class="bi bi-calendar-x-fill"></i>
+                </div>
+            </div>
+
+            <strong>@Model.TotalCuotasVencidasImpagas</strong>
+
+            <small>Total pendiente de los socios</small>
+        </article>
+
+    </section>
+
+    <!-- ALERTAS PRIORITARIAS -->
+    <section class="priority-section">
+
+        <div class="priority-heading">
+            <div>
+                <span class="home-eyebrow">ATENCIÓN PRIORITARIA</span>
+                <h2>Socios que requieren gestión de cobro</h2>
+                <p>
+                    Ordenados desde la mayor hasta la menor brecha de mora.
+                </p>
+            </div>
+
+            <span class="priority-count">
+                @Model.TotalSociosEnAlerta
+                @(Model.TotalSociosEnAlerta == 1 ? "socio" : "socios")
+            </span>
+        </div>
+
+        @if (Model.Alertas.Any())
+        {
+            <div class="table-responsive priority-table-wrapper">
+                <table class="table priority-table">
+                    <thead>
+                        <tr>
+                            <th>Prioridad</th>
+                            <th>Socio</th>
+                            <th>Documento</th>
+                            <th>Cuotas vencidas</th>
+                            <th>Tolerancia</th>
+                            <th>Brecha</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            var posicion = 1;
+                        }
+
+                        @foreach (var alerta in Model.Alertas)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="priority-number">
+                                        #@posicion
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="priority-person">
+                                        <span class="person-avatar">
+                                            @alerta.Nombre.Substring(0, 1).ToUpper()
+                                        </span>
+
+                                        <div>
+                                            <strong>
+                                                @alerta.Nombre @alerta.Apellido
+                                            </strong>
+                                            <small>Socio #@alerta.SocioId</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@alerta.Documento</td>
+
+                                <td>
+                                    <strong class="overdue-number">
+                                        @alerta.CuotasVencidasImpagas
+                                    </strong>
+                                </td>
+
+                                <td>@alerta.CuotasTolerancia</td>
+
+                                <td>
+                                    <span class="gap-badge">
+                                        +@alerta.Brecha
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status-alert">
+                                        <i class="bi bi-exclamation-circle-fill"></i>
+                                        Requiere gestión
+                                    </span>
+                                </td>
+                            </tr>
+
+                            posicion++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="priority-footer">
+                <span>
+                    <i class="bi bi-info-circle"></i>
+                    Solo se muestran socios cuya cantidad de cuotas vencidas
+                    impagas supera su tolerancia.
+                </span>
+
+                <a asp-controller="Alertas"
+                   asp-action="Index">
+                    Consultar todas las alertas
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="empty-alerts">
+                <div class="empty-alerts-icon">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
+                <h3>No hay socios en alerta</h3>
+
+                <p>
+                    Ningún socio supera actualmente su tolerancia de cuotas
+                    vencidas impagas en la fecha de corte.
+                </p>
+            </div>
+        }
+
+    </section>
+
+    <!-- EXPLICACIÓN DEL MODELO -->
+    <section class="sua-section">
+        <div class="sua-heading">
+            <div>
+                <span class="home-eyebrow">LÓGICA DEL SISTEMA</span>
+                <h2>Modelo Saldo – Umbral – Alerta</h2>
+            </div>
+        </div>
+
+        <div class="sua-grid">
+
+            <div class="sua-item">
+                <span class="sua-number">01</span>
+                <div>
+                    <strong>Saldo</strong>
+                    <p>
+                        Cantidad de cuotas vencidas que todavía no tienen
+                        un pago registrado.
+                    </p>
+                </div>
+            </div>
+
+            <div class="sua-item">
+                <span class="sua-number">02</span>
+                <div>
+                    <strong>Umbral</strong>
+                    <p>
+                        Cantidad de cuotas vencidas que el socio puede tolerar.
+                    </p>
+                </div>
+            </div>
+
+            <div class="sua-item">
+                <span class="sua-number">03</span>
+                <div>
+                    <strong>Alerta y brecha</strong>
+                    <p>
+                        Se genera alerta cuando el saldo supera el umbral.
+                        La brecha mide ese exceso.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="sua-formula">
+            <span>REGLA DE DECISIÓN</span>
+            <strong>Cuotas vencidas impagas &gt; Cuotas de tolerancia</strong>
+            <small>Brecha = Cuotas vencidas impagas − Tolerancia</small>
+        </div>
+    </section>
+
 </div>
